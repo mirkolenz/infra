@@ -16,9 +16,7 @@ buildPythonPackage {
 
   # every framework wrapper builds from the same source tree, so the setup patch and the libffi
   # plumbing are shared with the ones nixpkgs packages itself
-  inherit (pyobjc-framework-Cocoa) postPatch buildInputs;
-
-  env.NIX_CFLAGS_COMPILE = pyobjc-framework-Cocoa.NIX_CFLAGS_COMPILE;
+  inherit (pyobjc-framework-Cocoa) patches buildInputs env;
 
   build-system = [ setuptools ];
 
