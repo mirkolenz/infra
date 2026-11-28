@@ -71,9 +71,6 @@ pythonPackages.buildPythonApplication (finalAttrs: {
   versionCheckProgramArg = "--version";
   doInstallCheck = true;
 
-  strictDeps = true;
-  __structuredAttrs = true;
-
   meta = {
     description = "Simple Python library to leverage the SCANOSS APIs";
     homepage = "https://github.com/scanoss/scanoss.py";

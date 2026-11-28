@@ -31,8 +31,6 @@ python3Packages.buildPythonApplication (finalAttrs: {
 
   passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
 
-  __structuredAttrs = true;
-
   meta = {
     description = "Reference validator for Agent Skills";
     homepage = "https://github.com/agentskills/agentskills/tree/main/skills-ref";

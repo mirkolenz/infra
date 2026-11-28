@@ -46,8 +46,6 @@ python3Packages.buildPythonApplication (finalAttrs: {
 
   passthru.updateScript = nix-update-script { };
 
-  __structuredAttrs = true;
-
   meta = {
     description = "Pylint extension reporting performance anti-patterns such as loop-invariant work and needless copies";
     homepage = "https://github.com/tonybaloney/perflint";

@@ -36,8 +36,6 @@ python3Packages.buildPythonApplication {
 
   passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
 
-  __structuredAttrs = true;
-
   meta = {
     description = "Linter for the structural rules of Simplified Technical English (ASD-STE100)";
     homepage = "https://github.com/danyuchn/asd-ste100-skill";
