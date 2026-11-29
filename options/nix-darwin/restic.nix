@@ -71,7 +71,11 @@ let
       resticCmd = mkResticCmd backup;
       fileBackup = isFileBackup backup;
       commandBackup = isCommandBackup backup;
-      excludeFile = pkgs.writeText "exclude-patterns" (lib.concatLines backup.exclude);
+      # fixed, so the snapshot paths and thus the parent detection of restic stay stable
+      mnt = "/private/var/run/restic-backups-${name}";
+      # restic matches anchored patterns against the absolute path, which includes the mount point
+      exclude = map (p: if backup.apfsSnapshot && lib.hasPrefix "/" p then mnt + p else p) backup.exclude;
+      excludeFile = pkgs.writeText "exclude-patterns" (lib.concatLines exclude);
       backupArgs =
         backup.extraBackupArgs
         ++ lib.optionals fileBackup (
@@ -81,14 +85,12 @@ let
             "--exclude-cloud-files"
             "--skip-if-unchanged"
           ]
-          ++ lib.optional (backup.exclude != [ ]) "--exclude-file=${excludeFile}"
+          ++ lib.optional (exclude != [ ]) "--exclude-file=${excludeFile}"
         )
         ++ lib.optionals commandBackup ([ "--stdin-from-command=true --" ] ++ backup.command);
-      cleanup =
-        lib.optional fileBackup ''rm -f "$files"''
-        ++ lib.optional (
-          backup.backupCleanupCommand != null
-        ) "${pkgs.writeScript "backupCleanupCommand" backup.backupCleanupCommand}";
+      cleanupCommand = lib.optionalString (
+        backup.backupCleanupCommand != null
+      ) "${pkgs.writeScript "backupCleanupCommand" backup.backupCleanupCommand}";
     in
     pkgs.writeShellScript "restic-backups-${name}" (
       lib.concatLines (
@@ -98,6 +100,8 @@ let
           # Waiting on restic as a job lets the trap forward a stop of launchd right away,
           # bash would defer it until a foreground job finishes.
           # restic exits gracefully and releases its lock before the cleanup unmounts the snapshot.
+          # The cleanup only acts on the files and snapshot that exist, it leaves the mount point to unmount it,
+          # and a failed unmount must not keep the snapshot.
           ''
             run() {
               "$@" &
@@ -114,7 +118,22 @@ let
               exit 143
             }
 
+            cleanup() {
+              if [ -n "''${files-}" ]; then
+                rm -f "$files"
+              fi
+
+              if [ -n "''${snapshot-}" ]; then
+                cd /
+                /sbin/umount ${mnt} || :
+                /usr/bin/tmutil deletelocalsnapshots "$snapshot" > /dev/null
+              fi
+
+              ${cleanupCommand}
+            }
+
             trap stop TERM
+            trap cleanup EXIT
           ''
         ]
         ++ lib.optional backup.skipMeteredNetworks ''
@@ -125,10 +144,6 @@ let
         ''
         ++ lib.optional backup.inhibitsSleep "/usr/bin/caffeinate -i -w $$ &"
         ++ lib.optional fileBackup "files=$(mktemp)"
-        ++ lib.optionals (cleanup != [ ]) [
-          "cleanup() { ${lib.concatStringsSep "; " cleanup}; }"
-          "trap cleanup EXIT"
-        ]
         ++ lib.optional (
           backup.backupPrepareCommand != null
         ) "${pkgs.writeScript "backupPrepareCommand" backup.backupPrepareCommand}"
@@ -146,6 +161,18 @@ let
         ++ lib.optional (
           backup.dynamicFilesFrom != null
         ) ''${pkgs.writeScript "dynamicFilesFromScript" backup.dynamicFilesFrom} >> "$files"''
+        # taken after the prepare command to include its output, relative paths make restic store them from the root
+        ++ lib.optional backup.apfsSnapshot ''
+          snapshot=$(/usr/bin/tmutil localsnapshot)
+          snapshot=''${snapshot##* }
+          install -d -m 0700 ${mnt}
+          /sbin/mount_apfs -o rdonly,nobrowse -s "com.apple.TimeMachine.$snapshot.local" /System/Volumes/Data ${mnt}
+          paths=$(< "$files")
+          while IFS= read -r path; do
+            echo "''${path#/}"
+          done <<< "$paths" > "$files"
+          cd ${mnt}
+        ''
         ++ lib.optional (fileBackup || commandBackup) "run ${resticCmd} backup ${toString backupArgs}"
         ++ lib.optionals (backup.pruneOpts != [ ]) [
           "run ${resticCmd} unlock"
@@ -163,6 +190,10 @@ in
         nixosOption.type.nestedTypes.elemType.getSubModules
         ++ [
           {
+            options.apfsSnapshot = lib.mkEnableOption ''
+              backing up a temporary APFS snapshot of the data volume for a consistent point-in-time state.
+              All paths must reside on the data volume, anchored exclude patterns are rebased onto the snapshot
+            '';
             options.skipMeteredNetworks = lib.mkEnableOption ''
               skipping runs when offline or on networks that are metered like hotspots or set to Low Data Mode in the network settings
             '';
@@ -200,6 +231,10 @@ in
           {
             assertion = (backup.passwordFile != null) || (backup.environmentFile != null);
             message = "passwordFile or environmentFile must be set";
+          }
+          {
+            assertion = !backup.apfsSnapshot || (isFileBackup backup && backup.user == "root");
+            message = "apfsSnapshot requires a file backup run by root";
           }
         ]
       ) cfg
