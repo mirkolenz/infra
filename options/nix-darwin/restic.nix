@@ -90,6 +90,27 @@ let
         [
           "set -euo pipefail"
           (mkEnvironment name backup)
+          # Waiting on restic as a job lets the trap forward a stop of launchd right away,
+          # bash would defer it until a foreground job finishes.
+          # restic exits gracefully and releases its lock before the cleanup unmounts the snapshot.
+          ''
+            run() {
+              "$@" &
+              restic=$!
+              wait "$restic"
+            }
+
+            stop() {
+              if [ -n "''${restic-}" ]; then
+                kill -TERM "$restic" 2> /dev/null || :
+                wait "$restic" || :
+              fi
+
+              exit 143
+            }
+
+            trap stop TERM
+          ''
         ]
         ++ lib.optional backup.inhibitsSleep "/usr/bin/caffeinate -i -w $$ &"
         ++ lib.optional fileBackup "files=$(mktemp)"
@@ -114,12 +135,12 @@ let
         ++ lib.optional (
           backup.dynamicFilesFrom != null
         ) ''${pkgs.writeScript "dynamicFilesFromScript" backup.dynamicFilesFrom} >> "$files"''
-        ++ lib.optional (fileBackup || commandBackup) "${resticCmd} backup ${toString backupArgs}"
+        ++ lib.optional (fileBackup || commandBackup) "run ${resticCmd} backup ${toString backupArgs}"
         ++ lib.optionals (backup.pruneOpts != [ ]) [
-          "${resticCmd} unlock"
-          "${resticCmd} forget --prune ${toString backup.pruneOpts}"
+          "run ${resticCmd} unlock"
+          "run ${resticCmd} forget --prune ${toString backup.pruneOpts}"
         ]
-        ++ lib.optional backup.runCheck "${resticCmd} check ${toString backup.checkOpts}"
+        ++ lib.optional backup.runCheck "run ${resticCmd} check ${toString backup.checkOpts}"
       )
     );
 in
