@@ -5,19 +5,19 @@
   configurations.nixos.macbook-161.module = {
     services.onepassword-secrets.secrets = {
 
-      resticWasabiRepository = {
+      resticRepository = {
         reference = "op://NixOS/MacBook 161 Restic/repository";
-        services = [ "restic-backups-wasabi" ];
+        services = [ "restic-backups-offsite" ];
       };
 
-      resticWasabiPassword = {
+      resticPassword = {
         reference = "op://NixOS/MacBook 161 Restic/credential";
-        services = [ "restic-backups-wasabi" ];
+        services = [ "restic-backups-offsite" ];
       };
 
-      resticWasabiEnv = {
-        reference = "op://NixOS/MacBook 161 Wasabi/env";
-        services = [ "restic-backups-wasabi" ];
+      resticEnv = {
+        reference = "op://NixOS/MacBook 161 Restic/env";
+        services = [ "restic-backups-offsite" ];
       };
 
     };

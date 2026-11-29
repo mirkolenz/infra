@@ -2,16 +2,14 @@
   configurations.nixos.macbook-161.module =
     { config, ... }:
     {
-      services.restic.backups.wasabi = {
+      services.restic.backups.offsite = {
         initialize = true;
         inhibitsSleep = true;
-        paths = [
-          "/home/${config.custom.user.login}"
-        ];
+        paths = [ config.users.users.${config.custom.user.login}.home ];
         exclude = config.custom.backupIgnores;
-        repositoryFile = config.services.onepassword-secrets.secretPaths.resticWasabiRepository;
-        passwordFile = config.services.onepassword-secrets.secretPaths.resticWasabiPassword;
-        environmentFile = config.services.onepassword-secrets.secretPaths.resticWasabiEnv;
+        repositoryFile = config.services.onepassword-secrets.secretPaths.resticRepository;
+        passwordFile = config.services.onepassword-secrets.secretPaths.resticPassword;
+        environmentFile = config.services.onepassword-secrets.secretPaths.resticEnv;
         timerConfig = {
           OnCalendar = "daily";
           Persistent = true;
