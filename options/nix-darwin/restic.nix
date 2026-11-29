@@ -206,6 +206,8 @@ in
         command = "${config.custom.fullDiskAccess.shell} ${mkScript name backup}";
         serviceConfig = {
           StartCalendarInterval = backup.interval;
+          # throttles CPU, disk and network like Time Machine to keep the system responsive
+          ProcessType = "Background";
           UserName = backup.user;
           StandardOutPath = logFile name;
           StandardErrorPath = logFile name;
