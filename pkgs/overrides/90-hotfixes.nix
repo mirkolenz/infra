@@ -43,15 +43,9 @@ in
   # https://github.com/vicinaehq/vicinae/blob/main/nix/vicinae.nix
   vicinae = prev.vicinae.override { gcc15Stdenv = final.stdenv; };
 
-  # Sushi overlays every preview with the revealer of its toolbar, which fills the preview
-  # when the renderer has no toolbar, such as text, and swallows its scroll and pointer events.
-  # The window also grows to at most half of the screen size, now 75%.
-  # No upstream report yet.
+  # Allow Sushi previews to fill up to 75% of the screen instead of half.
   sushi = prev.sushi.overrideAttrs (prevAttrs: {
     postPatch = (prevAttrs.postPatch or "") + ''
-      substituteInPlace src/widgets/rendererWrapper.js \
-        --replace-fail 'hoverManager.setRevealer(null);' \
-          'this._revealer.visible = false; hoverManager.setRevealer(null);'
       substituteInPlace src/core/mainWindow.js \
         --replace-fail 'WINDOW_MAX_PERCENT_W = 0.5' 'WINDOW_MAX_PERCENT_W = 0.75' \
         --replace-fail 'WINDOW_MAX_PERCENT_H = 0.5' 'WINDOW_MAX_PERCENT_H = 0.75'
