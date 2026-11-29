@@ -1,10 +1,16 @@
-# The periodic full charge that lets the battery gauge recalibrate. See
-# `pkgs/by-name/kait2en/smc-control.nix`.
+# SMC power monitoring and the periodic full charge that recalibrates the gauge.
 {
   flake.modules.nixos.apple-t2 =
-    { pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       systemd.packages = [ pkgs.kait2en.smc-control ];
       systemd.services.t2-smc-gaugingd.wantedBy = [ "multi-user.target" ];
+
+      environment.systemPackages = lib.optional config.services.desktopManager.gnome.enable pkgs.kait2en.power-indicator;
     };
 }
