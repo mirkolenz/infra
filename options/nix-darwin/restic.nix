@@ -75,7 +75,12 @@ let
       backupArgs =
         backup.extraBackupArgs
         ++ lib.optionals fileBackup (
-          [ ''--files-from="$files"'' ]
+          [
+            ''--files-from="$files"''
+            "--exclude-caches"
+            "--exclude-cloud-files"
+            "--skip-if-unchanged"
+          ]
           ++ lib.optional (backup.exclude != [ ]) "--exclude-file=${excludeFile}"
         )
         ++ lib.optionals commandBackup ([ "--stdin-from-command=true --" ] ++ backup.command);
