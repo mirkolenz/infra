@@ -45,6 +45,8 @@ in
   };
 
   config = {
+    custom.fullDiskAccess.enable = lib.mkIf (cfg != { }) true;
+
     services.kopia.sleepInhibitor = [
       "/usr/bin/caffeinate"
       "-i"
@@ -55,8 +57,7 @@ in
       lib.mapAttrs' (
         job: script:
         lib.nameValuePair "kopia-${name}-${job}" {
-          # The Apple-signed /bin/bash runs the script, so Full Disk Access granted to it survives rebuilds.
-          command = "/bin/bash ${script}";
+          command = "${config.custom.fullDiskAccess.shell} ${script}";
           serviceConfig = {
             UserName = repo.user;
             StandardOutPath = logFile repo job;

@@ -177,9 +177,7 @@ in
     launchd.daemons = lib.mapAttrs' (
       name: backup:
       lib.nameValuePair "restic-backups-${name}" {
-        # The Apple-signed /bin/bash replaces the launchd shell and runs the script,
-        # so Full Disk Access granted to it survives rebuilds.
-        command = "/bin/bash ${mkScript name backup}";
+        command = "${config.custom.fullDiskAccess.shell} ${mkScript name backup}";
         serviceConfig = {
           StartCalendarInterval = backup.interval;
           UserName = backup.user;
@@ -210,6 +208,8 @@ in
         ];
       }) cfg;
     };
+
+    custom.fullDiskAccess.enable = lib.mkIf (cfg != { }) true;
 
     system.activationScripts.postActivation.text = lib.concatLines (
       lib.mapAttrsToList (name: backup: ''
