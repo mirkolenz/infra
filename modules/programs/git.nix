@@ -43,61 +43,15 @@
       programs.git = {
         enable = true;
         lfs.enable = true;
-        ignores = [
-          # nix
-          ".devenv"
-          ".direnv"
+        # project-local files, which backups keep
+        ignores = config.custom.ignores ++ [
           ".env"
           ".envrc"
           "result"
           "result-*"
-          # dependencies and caches of the toolchains, which also keeps the repository walk of the agents fast
-          "node_modules/"
-          ".venv/"
-          "__pycache__/"
-          # editors
           ".idea/*"
           ".vscode/*"
           ".zed/*"
-          # https://github.com/github/gitignore/blob/main/Global/macOS.gitignore
-          ".DS_Store"
-          ".AppleDouble"
-          ".LSOverride"
-          "Icon[]"
-          "._*"
-          ".DocumentRevisions-V100"
-          ".fseventsd"
-          ".Spotlight-V100"
-          ".TemporaryItems"
-          ".Trashes"
-          ".VolumeIcon.icns"
-          ".com.apple.timemachine.donotpresent"
-          ".AppleDB"
-          ".AppleDesktop"
-          "Network Trash Folder"
-          "Temporary Items"
-          ".apdisk"
-          # linux
-          "*~"
-          ".fuse_hidden*"
-          ".directory"
-          ".Trash-*"
-          ".nfs*"
-          "nohup.out"
-          # https://github.com/github/gitignore/blob/main/Global/Windows.gitignore
-          "Thumbs.db"
-          "Thumbs.db:encryptable"
-          "ehthumbs.db"
-          "ehthumbs_vista.db"
-          "*.stackdump"
-          "[Dd]esktop.ini"
-          "$RECYCLE.BIN/"
-          "*.cab"
-          "*.msi"
-          "*.msix"
-          "*.msm"
-          "*.msp"
-          "*.lnk"
         ];
         # https://git-scm.com/docs/git-config
         settings = {

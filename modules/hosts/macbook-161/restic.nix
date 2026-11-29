@@ -8,15 +8,7 @@
         paths = [
           "/home/${config.custom.user.login}"
         ];
-        exclude = [
-          ".cache"
-          ".devenv"
-          ".direnv"
-          ".local/share/Trash"
-          ".venv"
-          "__pycache__"
-          "node_modules"
-        ];
+        exclude = config.custom.backupIgnores;
         repositoryFile = config.services.onepassword-secrets.secretPaths.resticWasabiRepository;
         passwordFile = config.services.onepassword-secrets.secretPaths.resticWasabiPassword;
         environmentFile = config.services.onepassword-secrets.secretPaths.resticWasabiEnv;
