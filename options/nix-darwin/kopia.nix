@@ -16,7 +16,6 @@ let
     backup = {
       StartCalendarInterval = repo.interval;
       ProcessType = "Background";
-      LowPriorityIO = true;
     };
     server = {
       KeepAlive = true;
