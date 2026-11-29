@@ -5,16 +5,23 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 REVIEWED = Path("pkgs/by-name/kait2en/reviewed.json")
 OUTDATED_ATTR = ".#packages.x86_64-linux.kait2en-upstream-check.outdated"
 UPSTREAM = "kaiT2en/KaiT2en-Fedora"
 FORK = "LukeChannings/KaiT2en-NixOS"
-# Only the fork's Nix layer, the rest mirrors upstream.
-FORK_PREFIXES = ("nix/", "patches/nixos/", ".agents/")
+# The fork's Nix code, kernel adaptations, and review notes.
+FORK_PREFIXES = (
+    "nix/",
+    "patches/nixos/",
+    "patches/runtime/gpu-runtime-pm/",
+    ".agents/",
+    "skills/",
+)
 
 
 class ForkPin(TypedDict):
@@ -60,7 +67,7 @@ class Comparison(TypedDict):
     """Response of the GitHub compare API."""
 
     commits: list[Commit]
-    files: list[File]
+    files: NotRequired[list[File] | None]
 
 
 def run(*args: str) -> str:
@@ -80,16 +87,30 @@ def load_reviewed() -> Reviewed:
 
 def compare(repo: str, base: str, head: str, keep: Callable[[str], bool]) -> None:
     """Prints the commits of a range and its files accepted by `keep`."""
-    comparison: Comparison = run_json(
-        "gh", "api", f"repos/{repo}/compare/{base}...{head}"
+    comparisons: list[Comparison] = run_json(
+        "gh",
+        "api",
+        "--paginate",
+        "--slurp",
+        f"repos/{repo}/compare/{base}...{head}?per_page=100",
     )
+    commits = [commit for comparison in comparisons for commit in comparison["commits"]]
 
-    for commit in comparison["commits"]:
+    for commit in commits:
         print(commit["sha"][:8], commit["commit"]["message"].split("\n")[0])
 
     print()
 
-    for file in comparison["files"]:
+    files = comparisons[0].get("files") or []
+
+    if len(files) == 300:
+        print(
+            f"GitHub may have truncated the file list for {repo}. "
+            f"Compare the source trees for {base} and {commits[-1]['sha']}.",
+            file=sys.stderr,
+        )
+
+    for file in files:
         if keep(file["filename"]):
             print(f"{file['status']}\t{file['filename']}")
 
@@ -102,7 +123,7 @@ def is_fork_nix(filename: str) -> bool:
     """
     return (
         filename.startswith(FORK_PREFIXES)
-        or filename == "flake.nix"
+        or filename in ("flake.nix", "flake.lock")
         or filename.endswith("package.nix")
     )
 
