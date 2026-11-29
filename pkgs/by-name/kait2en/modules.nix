@@ -117,10 +117,10 @@ in
 kait2en.mkKbuild (finalAttrs: {
   pname = "kait2en-modules";
 
-  version = "0.1.16-unstable-2026-11-25";
+  version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
-    rev = "ba0f3f6ebd510f742f6165b13d2fce13ddda6977";
+    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
     hash = "sha256-ZEZbsgZpT1r5KUTSStaPgKeMp6QzPHPFNlSqxGECZqA=";
     paths =
       map (dir: "modules/${dir}/") (lib.remove "linux-apfs-rw" packages)

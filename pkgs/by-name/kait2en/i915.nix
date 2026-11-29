@@ -8,10 +8,10 @@
 kait2en.mkPatchedDrivers {
   pname = "kait2en-i915";
 
-  version = "0.1.16-unstable-2026-11-23";
+  version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
-    rev = "6915384500c59c7ac4842977a40b4269f122bdbc";
+    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
     hash = "sha256-nfgUm3Ch7MqVS4f97T0G3HFlCEkDOny+a0iP1hxonP4=";
     root = "patches/runtime/i915";
     # Only tracked, so the check flags a change to what is built.

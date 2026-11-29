@@ -14,7 +14,9 @@ Its early modules and the ALSA UCM and DSP packages follow upstream's renamed dr
 The iMac Pro gets `pcie_ports=compat` for S3 resume, and all iMacs omit forced ASPM.
 The amdgpu series includes upstream's 5K iMac Pro panel fixes, while its temporary GFX6-8 modifier workaround is skipped with Mesa 26.3 or newer, as upstream requests.
 The module selects patched amdgpu for hybrid MacBook Pros and for the 5K panels of iMac20,1, iMac20,2 and iMacPro1,1 without selecting a boot GPU on the iMacs.
+Mutter selects its primary GPU from the connected panel each boot, since firmware can route the panel to either GPU on hybrid MacBooks.
 The packages install upstream's systemd units, patched with `--replace-fail`, and the modules load them through `systemd.packages` and set `wantedBy`, since NixOS ignores `[Install]`.
+The Touch Bar renderer reads Adwaita, Inter, Cantarell and the Noto fallbacks directly from their Nix store paths.
 Upstream relies on Fedora's firewalld zones, which allow any high port and open `nm-shared` to the hotspot, so `kait2en.airshare` listens for Quick Share on the fixed port 8771 instead of a random one, and its module opens that port and AirDrop's on `awdl0`.
 It trusts the one-off hotspot interface `t2qs0` as a whole, which needs DHCP, DNS and another random port, and which only the phone handed its random WPA key over Bluetooth can join.
 
@@ -22,6 +24,8 @@ It trusts the one-off hotspot interface `t2qs0` as a whole, which needs DHCP, DN
 
 [KaiT2en-NixOS](https://github.com/LukeChannings/KaiT2en-NixOS) packages the same upstream in a fork, with a patched kernel and hand-written units.
 Its workarounds without an upstream counterpart are not carried over, such as the `cdc_ncm` rebind when the bridge link lacks carrier after boot, and the UCM and DSP rework leaving the DSP sink as the only speaker device.
+The fork's Linux 7.2 ZFS and APFS setup addresses its own kernel configuration, while this module builds the vendored APFS driver against the stock nixpkgs kernel.
+Host settings here select the hardware options directly, so the fork's model profiles are unnecessary.
 
 ## Licensing
 

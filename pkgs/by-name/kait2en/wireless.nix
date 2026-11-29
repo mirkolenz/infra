@@ -27,11 +27,11 @@ in
 kait2en.mkPatchedDrivers {
   pname = "kait2en-wireless";
 
-  version = "0.1.16-unstable-2026-11-25";
+  version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
-    rev = "ba0f3f6ebd510f742f6165b13d2fce13ddda6977";
-    hash = "sha256-nrKmmEDv5wx7+CN9/k8FokZfwF4AB9QbrmvyN+aKciY=";
+    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
+    hash = "sha256-x1MJqrGcCVSWuB+F+xhg8VfkAkqITVmoMiut++wE2OM=";
     root = "patches/runtime/wireless";
     # Only tracked, so the check flags a change to what `makeFlags` mirrors.
     paths = [ "scripts/fedora/install-wireless.sh" ];

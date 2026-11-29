@@ -6,19 +6,23 @@
   lib,
   kait2en,
   adwaita-fonts,
+  cantarell-fonts,
   coreutils,
+  inter,
   libinput,
+  noto-fonts,
+  noto-fonts-cjk-sans,
   pkg-config,
   systemd,
   udev,
   wireplumber,
 }:
 kait2en.mkService {
-  version = "0.1.16-unstable-2026-11-23";
+  version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
-    rev = "6915384500c59c7ac4842977a40b4269f122bdbc";
-    hash = "sha256-ilGZN1qBwGvNF+BKJW/vHWOuMXvdxdiTorZqr7f5o40=";
+    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
+    hash = "sha256-pXXEW/uDH/DUg7L6Od8zUbnnV5++LYRHD35Df3Wmgfc=";
     root = "apps/t2-touchbar";
   };
 
@@ -30,12 +34,24 @@ kait2en.mkService {
     udev
   ];
 
-  # The daemon tries Fedora's font path first, and the udev rules hand the
-  # backlight and the actuator to the device group through coreutils.
+  # The renderer opens the font files directly.
   postPatch = ''
-    substituteInPlace $cargoRoot/src/renderer.rs \
+    substituteInPlace "$cargoRoot/src/renderer.rs" \
       --replace-fail /usr/share/fonts/adwaita-sans-fonts/AdwaitaSans-Regular.ttf \
-        ${adwaita-fonts}/share/fonts/Adwaita/AdwaitaSans-Regular.ttf
+        ${adwaita-fonts}/share/fonts/Adwaita/AdwaitaSans-Regular.ttf \
+      --replace-fail /usr/share/fonts/rsms-inter-vf-fonts/InterVariable.ttf \
+        ${inter}/share/fonts/truetype/InterVariable.ttf \
+      --replace-fail /usr/share/fonts/abattis-cantarell-vf-fonts/Cantarell-VF.otf \
+        ${cantarell-fonts}/share/fonts/cantarell/Cantarell-VF.otf \
+      --replace-fail /usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc \
+        ${noto-fonts-cjk-sans}/share/fonts/opentype/noto-cjk/NotoSansCJK-VF.otf.ttc \
+      --replace-fail '/usr/share/fonts/google-noto-vf/NotoSansArmenian[wght].ttf' \
+        ${noto-fonts}/share/fonts/noto/NotoSansArmenian.ttf \
+      --replace-fail '/usr/share/fonts/google-noto-vf/NotoSansGeorgian[wght].ttf' \
+        ${noto-fonts}/share/fonts/noto/NotoSansGeorgian.ttf \
+      --replace-fail '/usr/share/fonts/google-noto-vf/NotoSansEthiopic[wght].ttf' \
+        ${noto-fonts}/share/fonts/noto/NotoSansEthiopic.ttf
+
     substituteInPlace $cargoRoot/integration/udev/99-zz-kait2en-touchbar.rules \
       --replace-fail /bin/chgrp ${lib.getExe' coreutils "chgrp"} \
       --replace-fail /bin/chmod ${lib.getExe' coreutils "chmod"}

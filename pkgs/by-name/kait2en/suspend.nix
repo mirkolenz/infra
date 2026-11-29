@@ -13,10 +13,10 @@ in
 kait2en.mkScript {
   pname = "kait2en-suspend";
 
-  version = "0.1.16-unstable-2026-11-23";
+  version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
-    rev = "6915384500c59c7ac4842977a40b4269f122bdbc";
+    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
     hash = "sha256-rscExhVrj/Hve3QXrSyW18g7xQalfG8i9BsRPqQ0UM8=";
     # The installer is only tracked, so the check flags a change to the unit
     # `apple-t2/suspend.nix` mirrors.

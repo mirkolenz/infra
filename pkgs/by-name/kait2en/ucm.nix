@@ -8,10 +8,10 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "kait2en-ucm";
-  version = "0.1.16-unstable-2026-11-23";
+  version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
-    rev = "6915384500c59c7ac4842977a40b4269f122bdbc";
+    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
     hash = "sha256-Dcxy+WPt4ZKg73YvSIC7n678ejrSuNce7FumdHjuZM0=";
     root = "modules/apple-t2-alsa-ucm-conf";
   };

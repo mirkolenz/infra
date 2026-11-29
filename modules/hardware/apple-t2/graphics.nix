@@ -81,14 +81,6 @@
           '';
         }
 
-        # Points mutter at the iGPU whenever it drives the panel.
-        # https://gitlab.gnome.org/GNOME/mutter/-/blob/main/doc/multi-gpu.md
-        (lib.mkIf (mode != "discrete") {
-          services.udev.extraRules = ''
-            SUBSYSTEM=="drm", ENV{DEVTYPE}=="drm_minor", ENV{DEVNAME}=="/dev/dri/card[0-9]", SUBSYSTEMS=="pci", ATTRS{vendor}=="0x8086", TAG+="mutter-device-preferred-primary"
-          '';
-        })
-
         (lib.mkIf (mode != null) {
           systemd.services.apple-t2-gpu = {
             description = "Select the GPU driving the panel";

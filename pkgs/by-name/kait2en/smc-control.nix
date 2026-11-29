@@ -9,11 +9,11 @@
 }:
 kait2en.mkGtkApp {
   appId = "org.t2smccontrol.gtk";
-  version = "0.1.16-unstable-2026-11-23";
+  version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
-    rev = "6915384500c59c7ac4842977a40b4269f122bdbc";
-    hash = "sha256-uYxIHeJJCgzKNLBIVdm0yP1RW0Pwm6SH6adRqWZOxSU=";
+    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
+    hash = "sha256-G8s9kF+4bRZqB7+d8jTl5Y3bLLlu7JTMeb/UnCVq3Fg=";
     root = "apps/t2-smc-control";
     logos = [ "src/main.rs" ];
   };
