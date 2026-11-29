@@ -117,6 +117,12 @@ let
             trap stop TERM
           ''
         ]
+        ++ lib.optional backup.skipMeteredNetworks ''
+          if ! ${lib.getExe pkgs.unmetered-network}; then
+            echo "Skipping the backup, the network is offline, metered or in Low Data Mode"
+            exit 0
+          fi
+        ''
         ++ lib.optional backup.inhibitsSleep "/usr/bin/caffeinate -i -w $$ &"
         ++ lib.optional fileBackup "files=$(mktemp)"
         ++ lib.optionals (cleanup != [ ]) [
@@ -157,14 +163,13 @@ in
         nixosOption.type.nestedTypes.elemType.getSubModules
         ++ [
           {
+            options.skipMeteredNetworks = lib.mkEnableOption ''
+              skipping runs when offline or on networks that are metered like hotspots or set to Low Data Mode in the network settings
+            '';
             options.interval = lib.mkOption {
               type = lib.types.nullOr launchdTypes.StartCalendarInterval;
-              default = [
-                {
-                  Hour = 0;
-                  Minute = 0;
-                }
-              ];
+              # hourly, so skipped runs such as by `skipMeteredNetworks` are caught up soon
+              default = [ { Minute = 0; } ];
               description = ''
                 The calendar interval at which the backup runs, `timerConfig` is ignored on darwin.
                 If null, the backup only runs when started with `launchctl kickstart`.
