@@ -283,16 +283,15 @@ extra-trusted-public-keys = mirkolenz.cachix.org-1:R0dgCJ93t33K/gncNbKgUdJzwgsYV
 
 ### GitHub Tokens
 
-opnix renders two GitHub tokens from the item `GitHub` in the 1Password vault `NixOS` on every NixOS and macOS host, once its service account token is provisioned.
-The token of the agents is only rendered on hosts whose user sets `programs.agents.enable`.
+opnix renders the GitHub token from the field `credential` of the item `GitHub` in the 1Password vault `NixOS` on every NixOS and macOS host, once its service account token is provisioned.
 Use a single fine-grained token for public repositories or selected ones, with read-only access to Contents, Metadata, Actions, Pull requests, Issues, and Commit statuses.
 
-- The field `nix-conf` holds the [access tokens](https://nix.dev/manual/nix/stable/command-ref/conf-file.html#conf-access-tokens) of nix, which avoid rate limits, as the line `access-tokens = github.com=github_pat_XXX`.
+- The bare token lands in `/var/lib/opnix/github-token` on NixOS and `/usr/local/var/opnix/github-token` on macOS with mode `0400`.
+  It is owned by root, or by your user on hosts with the agents feature, where nono injects it into the sandboxed agents as `GITHUB_TOKEN`.
+  `nono-launch` skips it while it is missing or empty, so agents run without the token until the host is provisioned.
+- A template renders it as the [access tokens](https://nix.dev/manual/nix/stable/command-ref/conf-file.html#conf-access-tokens) of nix, which avoid rate limits, and as the credentials of private fetchers.
   It lands in `/var/lib/opnix/nix/secrets.conf` on NixOS and `/usr/local/var/opnix/nix/secrets.conf` on macOS, owned by root and readable by the admin group, since the nix client fetches flakes as your user.
-  nix skips the include while the file is missing or unreadable, as within the agent sandbox, where nono injects its content as `NIX_CONFIG` instead.
-- The field `credential` holds the bare token, which nono injects into the sandboxed agents as `GITHUB_TOKEN`.
-  It lands in `/var/lib/opnix/agents/github-token` on NixOS and `/usr/local/var/opnix/agents/github-token` on macOS, owned by your user with mode `0400`.
-  `nono-launch` skips either file while it is missing or empty, so agents run without the tokens until the host is provisioned.
+  nix skips the include while the file is missing or unreadable, as within the agent sandbox, where nono builds `NIX_CONFIG` from the token instead.
 
 The agent sandbox denies the file of the nix access tokens, and the nix daemon trusts no user but root, so nobody can hand the daemon other settings.
 Standalone home-manager hosts get neither token, their admin has to add an include to `/etc/nix/nix.custom.conf`.
