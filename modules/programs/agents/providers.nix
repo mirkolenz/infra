@@ -1,3 +1,4 @@
+{ lib', ... }:
 {
   flake.modules.homeManager.default =
     {
@@ -38,6 +39,13 @@
           label = "Qwen 3.6 MoE";
           context = llamaCpp.presets."*".ctx-size;
           output = 32768;
+        };
+        models."inkling-2-mini" = {
+          label = "Inkling 2 Mini";
+          context = llamaCpp.presets."*".ctx-size;
+          output = 65536;
+          efforts = lib'.reasoningEfforts;
+          effort = "xhigh";
         };
       };
     };
