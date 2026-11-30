@@ -7,16 +7,16 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "sbomasm";
-  version = "2.1.2";
+  version = "2.1.3";
 
   src = fetchFromGitHub {
     owner = "interlynk-io";
     repo = "sbomasm";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-OKT7vXzHIKo1ZIbGknRL3HnDMI1RyweZmFx0U+25liU=";
+    hash = "sha256-CPcdHdObBmE11aBLXuoTxt0OdQB8yXOc50A0hLMYczc=";
   };
 
-  vendorHash = "sha256-Dx6DJSNj7R9GP/1n0dz7JZbPVKwq8zfQQAS37aFUv/Q=";
+  vendorHash = "sha256-Zkdw9i3qWptM8cL7xv0SOKCLXj2KCt0ts6P0AIBU+kM=";
 
   ldflags = [
     "-s"
