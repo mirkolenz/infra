@@ -13,13 +13,18 @@
 
       networking.useDHCP = false;
 
-      systemd.network.networks."50-eth0" = {
-        name = "eth0";
-        networkConfig = {
-          DHCP = "ipv4";
-          IPv6AcceptRA = true;
+      systemd.network = {
+        networks."50-eth0" = {
+          name = "eth0";
+          networkConfig = {
+            DHCP = "ipv4";
+            IPv6AcceptRA = true;
+          };
         };
-        linkConfig.RequiredForOnline = "routable";
+
+        # OrbStack provides the network from the host, so nothing has to wait for it,
+        # and the wait times out when a switch restarts networkd.
+        wait-online.enable = false;
       };
 
       users.users.${config.custom.user.login} = {
