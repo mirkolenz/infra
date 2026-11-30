@@ -2,20 +2,30 @@
   configurations.darwin.mirkos-macbook.module =
     { config, lib, ... }:
     let
-      inherit (config.services.onepassword-secrets) secretPaths;
+      op = config.services.onepassword-secrets;
       repo = {
         skipMeteredNetworks = true;
-        repositoryFile = secretPaths.resticRepository;
-        passwordFile = secretPaths.resticPassword;
-        environmentFile = secretPaths.resticEnv;
+        repositoryFile = op.secretPaths.resticRepository;
+        passwordFile = op.secretPaths.resticPassword;
+        environmentFile = op.templatePaths.resticEnv;
       };
     in
     # disabled until the 1Password items and the repository exist
     lib.mkIf false {
-      services.onepassword-secrets.secrets = {
-        resticRepository.reference = "op://NixOS/Mirkos MacBook Restic/repository";
-        resticPassword.reference = "op://NixOS/Mirkos MacBook Restic/credential";
-        resticEnv.reference = "op://NixOS/Mirkos MacBook Restic/env";
+      services.onepassword-secrets = {
+        secrets = {
+          resticRepository.reference = "op://NixOS/Mirkos MacBook Restic/repository";
+          resticPassword.reference = "op://NixOS/Mirkos MacBook Restic/credential";
+          resticAccessKeyId.reference = "op://NixOS/Mirkos MacBook Restic/access-key-id";
+          resticSecretAccessKey.reference = "op://NixOS/Mirkos MacBook Restic/secret-access-key";
+        };
+        templates.resticEnv = {
+          path = "resticEnv";
+          content = ''
+            AWS_ACCESS_KEY_ID=${op.placeholder.resticAccessKeyId}
+            AWS_SECRET_ACCESS_KEY=${op.placeholder.resticSecretAccessKey}
+          '';
+        };
       };
 
       services.restic.backups = {
