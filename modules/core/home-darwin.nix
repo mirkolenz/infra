@@ -14,7 +14,7 @@
         rcodesign
         container
         mole-mac
-        nvtopPackages.apple
+        nvtop
       ];
       custom.commands = {
         scansnap-reset.text = /* bash */ ''
