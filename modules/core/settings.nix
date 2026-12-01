@@ -85,6 +85,7 @@
           NSAutomaticWindowAnimationsEnabled = true;
           NSDisableAutomaticTermination = null;
           NSDocumentSaveNewDocumentsToCloud = false;
+          NSMenuEnableActionImages = null;
           NSNavPanelExpandedStateForSaveMode = true;
           NSNavPanelExpandedStateForSaveMode2 = true;
           NSScrollAnimationEnabled = true;
@@ -128,6 +129,12 @@
           FocusModes = null;
           NowPlaying = null;
           Sound = null;
+          # keep-sorted end
+        };
+        desktopservices = {
+          # keep-sorted start
+          DSDontWriteNetworkStores = null;
+          DSDontWriteUSBStores = null;
           # keep-sorted end
         };
         dock = {
