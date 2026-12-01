@@ -3,6 +3,9 @@
     { config, lib, ... }:
     let
       op = config.services.onepassword-secrets;
+      inherit (config.custom.user) login;
+      hm = config.home-manager.users.${login};
+      home = hm.home.homeDirectory;
       repo = {
         skipMeteredNetworks = true;
         repositoryFile = op.secretPaths.resticRepository;
@@ -33,7 +36,13 @@
           initialize = true;
           inhibitsSleep = true;
           apfsSnapshot = true;
-          paths = [ config.users.users.${config.custom.user.login}.home ];
+          paths = [
+            hm.xdg.userDirs.projects
+            hm.custom.privateProjects
+            hm.xdg.userDirs.documents
+            "${home}/Knowledge-Base"
+            "${home}/Windows"
+          ];
           exclude = config.custom.backupIgnores;
         };
 
