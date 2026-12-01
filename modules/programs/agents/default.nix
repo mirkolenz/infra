@@ -84,6 +84,10 @@
             # the package metadata of the registries denied below, see AGENTS.md,
             # and the dependency graphs the my-security skill reads
             "*.deps.dev"
+            # model weights and datasets, the hub and the CDNs of its downloads
+            "huggingface.co"
+            "*.huggingface.co"
+            "*.hf.co"
           ];
           # Package registries with their mirrors, CDNs and toolchain installers, kept shut:
           # an agent that pulls from one is running code nobody reviewed. Denying beats omitting,
@@ -207,9 +211,6 @@
             "playwright.azureedge.net"
             "playwright-akamai.azureedge.net"
             "playwright-verizon.azureedge.net"
-            # model weights
-            "huggingface.co"
-            "*.hf.co"
           ];
           # nix talks to the daemon for everything else, the database and the gc roots among it
           paths.read = [
