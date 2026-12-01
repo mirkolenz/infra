@@ -1,17 +1,17 @@
 {
-  "tag_name": "v1.0.117",
+  "tag_name": "v1.0.118",
   "assets": {
     "copilot-darwin-arm64.tar.gz": {
-      "id": 800522541,
-      "digest": "sha256:081e8b48ef046c7a1d1c1f3178fa0260998c2848fa720b600a27f24840e4f8bc"
+      "id": 817355497,
+      "digest": "sha256:f7368a2a2142b174a5d9cc8b400aff124032a03399fcd19ae0379ec9e8c3ca9e"
     },
     "copilot-linux-arm64.tar.gz": {
-      "id": 800522543,
-      "digest": "sha256:24591c89a6a155f26e97bd081ea20f55c12e8a423eaad01386e7c49a80990846"
+      "id": 817355489,
+      "digest": "sha256:1b61f524955f48a1dd1f7dd5d4a50483d24f21904e3a95e60df3a0be318eeb6c"
     },
     "copilot-linux-x64.tar.gz": {
-      "id": 800522915,
-      "digest": "sha256:d12052d8cb42c0ee4345fb625d3d65dfc6e19f65277e2a4827ee10723adce8aa"
+      "id": 817355820,
+      "digest": "sha256:71d6821a726f2ed911a5faecf5f8b26e9a288a6d31a8d6dfeae404177c3a33d7"
     }
   }
 }
