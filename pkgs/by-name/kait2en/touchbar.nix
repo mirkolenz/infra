@@ -58,17 +58,19 @@ kait2en.mkService {
   '';
 
   # The attach unit only switches the panel while the daemon is enabled, which
-  # here it is whenever the units are installed at all. The polkit rule lets
-  # the user units start the root unit switching the panel for the session.
-  # tiny-dfr's MIT notice goes next to the ones `installLicenses` ships.
+  # here it is whenever the units are installed at all. Upstream's user unit
+  # for the daemon and its polkit rule put the user in the group of its devices,
+  # `apple-t2/touchbar.nix` replaces both. tiny-dfr's MIT notice goes next to
+  # the ones `installLicenses` ships.
   postInstall = ''
     install -Dm444 -t $out/lib/udev/rules.d \
       $cargoRoot/integration/udev/99-zz-kait2en-touchbar.rules
-    install -Dm444 -t $out/share/polkit-1/rules.d \
-      $cargoRoot/integration/polkit/50-kait2en-touchbar.rules
     cp -r $cargoRoot/integration/systemd $out/lib/systemd
-    substituteInPlace $out/lib/systemd/system/*.service $out/lib/systemd/user/kait2en-touchbar.service \
+    rm $out/lib/systemd/user/kait2en-touchbar.service
+    substituteInPlace $out/lib/systemd/system/*.service \
       --replace-fail /usr/local/bin/kait2en-touchbar $out/bin/kait2en-touchbar
+    substituteInPlace $out/lib/systemd/user/kait2en-touchbar-panel.service \
+      --replace-fail ConditionGroup=kait2en-touchbar ""
     substituteInPlace $out/lib/systemd/system/kait2en-touchbar-attach.service \
       --replace-fail 'ExecCondition=/usr/bin/systemctl --global is-enabled --quiet kait2en-touchbar.service' ""
     substituteInPlace $out/lib/systemd/system/kait2en-touchbar-attach.service \
@@ -81,19 +83,21 @@ kait2en.mkService {
   # It reads the volume levels through `wpctl`.
   runtimeInputs."bin/kait2en-touchbar" = [ wireplumber ];
 
-  # The root units reset the panel through usbfs and switch its USB
-  # configuration in sysfs. The daemon draws to DRM, types through uinput and
-  # finds both through udev.
-  units = {
-    system =
-      lib.genAttrs [ "kait2en-touchbar-attach.service" "kait2en-touchbar-session@.service" ]
-        (_: {
-          PrivateDevices = false;
-          DeviceAllow = [ "char-usb_device rw" ];
-          ReadWritePaths = [ "/sys/devices" ];
-        });
-    user."kait2en-touchbar.service".RestrictAddressFamilies = [ "AF_NETLINK" ];
-  };
+  # The panel units reset the panel through usbfs and switch its USB
+  # configuration in sysfs.
+  sysfs = [
+    {
+      match = ''SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="8302"'';
+      attributes = [ "bConfigurationValue" ];
+    }
+  ];
+
+  units.system =
+    lib.genAttrs [ "kait2en-touchbar-attach.service" "kait2en-touchbar-session@.service" ]
+      (_: {
+        PrivateDevices = false;
+        DeviceAllow = [ "char-usb_device rw" ];
+      });
 
   meta = {
     description = "Touch Bar daemon for Macs with an Apple T2 security chip";
