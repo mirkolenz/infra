@@ -26,6 +26,8 @@ It trusts the one-off hotspot interface `t2qs0` as a whole, which needs DHCP, DN
 Everything upstream offers stays available, but each feature is an option of the module, and only the hardware's own drivers are always on.
 `kait2en.modules` leaves out the drivers of disabled features through `excludedDrivers`, such as the Touch Bar display, the actuator, AVE and Sidecar, the Magic Mouse, MFi fast charging and APFS, so they can neither load nor be bound by a device.
 `kait2en.wireless` only applies the AWDL patches with AirShare, and drops brcmfmac's debug messages unless `custom.apple-t2.wireless.debug` asks for them.
+`mkPatchedDrivers` applies the patch series without fuzz, so a kernel bump that moves a hunk fails the build instead of landing it elsewhere.
+A patch whose fuzzed hunks were reviewed names its fuzz in `fuzzedPatches`, which fails once the patch applies without.
 Without `custom.apple-t2.thunderbolt.enable`, the `thunderbolt` driver cannot load, so no device tunnels PCIe through the ports, while USB and DisplayPort alternate mode keep working.
 
 ## NixOS fork

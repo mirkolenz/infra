@@ -18,6 +18,9 @@ kait2en.mkPatchedDrivers {
     paths = [ "scripts/fedora/install-i915.sh" ];
   };
 
+  # Its quirk enum and hook land past the entries 7.3 added.
+  fuzzedPatches."0003-drm-i915-backlight-restore-the-gmux-brightness-on-T2-MacBook-Pros.patch" = 3;
+
   drivers = [
     "drivers/gpu/drm/display"
     "drivers/gpu/drm/i915"

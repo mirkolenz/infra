@@ -29,6 +29,9 @@ kait2en.mkPatchedDrivers {
   skippedPatches."0015-TEMPORARY-drm-amd-display-hide-GFX6-8-modifiers-until-Mesa-26.3.patch" =
     lib.versionAtLeast mesa.version "26.3";
 
+  # Its runtime resume hunk misses the trailing context 7.3 changed.
+  fuzzedPatches."0002-drm-amdgpu-Add-Apple-GMUX-runtime-PM-support.patch" = 1;
+
   drivers = [ driver ];
   # amdgpu builds and includes the rest of the AMD tree through relative paths.
   sources = [ "drivers/gpu/drm/amd" ];

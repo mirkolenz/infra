@@ -9,6 +9,7 @@
 lib.extendMkDerivation {
   constructDrv = kait2en.mkKbuild;
   excludeDrvArgNames = [
+    "fuzzedPatches"
     "skippedPatches"
     "sources"
   ];
@@ -20,6 +21,9 @@ lib.extendMkDerivation {
       # Patches of the series mapped to whether to skip them, such as those the
       # pinned kernel or userspace makes unnecessary. Each must stay in the series.
       skippedPatches ? { },
+      # Patches mapped to the fuzz their hunks were reviewed to land correctly
+      # with on the pinned kernel. Every other patch applies without fuzz.
+      fuzzedPatches ? { },
       # The Kbuild directories to build.
       drivers,
       # Further parts of the kernel source the drivers include.
@@ -48,36 +52,47 @@ lib.extendMkDerivation {
 
       # Like upstream, a patch already in the kernel is skipped. The forward check
       # comes first, since `--batch` flips a reverse run of an unapplied patch.
+      # Without fuzz, a patch the kernel drifted under fails rather than landing
+      # in the wrong place, and a reviewed fuzz that became unnecessary fails too.
       postPatch = ''
-        declare -A skipped=(${
-          lib.concatMapAttrsStringSep " " (
-            name: skip: "[${lib.escapeShellArg name}]=${lib.boolToString skip}"
-          ) skippedPatches
-        })
+        ${lib.toShellVar "skipped" skippedPatches}
+        ${lib.toShellVar "fuzz" fuzzedPatches}
+
+        applies() {
+          patch -p1 --dry-run --batch "$@" < "$file" > /dev/null
+        }
 
         while IFS= read -r entry || [ -n "$entry" ]; do
           case "$entry" in "" | "#"*) continue ;; esac
 
           file="${patches}/$entry"
+          reviewed=''${fuzz[$entry]:-}
 
-          if [[ ''${skipped[$entry]:-} == true ]]; then
+          if [ -n "''${skipped[$entry]:-}" ]; then
             echo "skipping $entry"
-          elif patch -p1 --dry-run --batch --forward --fuzz=3 < "$file" > /dev/null; then
-            patch -p1 --batch --forward --fuzz=3 --no-backup-if-mismatch < "$file"
-          elif patch -p1 --dry-run --batch --reverse --fuzz=3 < "$file" > /dev/null; then
+          elif applies --forward --fuzz=0; then
+            if [ -n "$reviewed" ]; then
+              echo "$entry no longer needs its fuzzedPatches entry" >&2
+              exit 1
+            fi
+
+            patch -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch < "$file"
+          elif [ -n "$reviewed" ] && applies --forward --fuzz="$reviewed"; then
+            patch -p1 --batch --forward --fuzz="$reviewed" --no-backup-if-mismatch < "$file"
+          elif applies --reverse --fuzz=0; then
             echo "$entry is already present in ${kernel.version}"
           else
             echo "$entry does not apply to ${kernel.version}" >&2
             exit 1
           fi
 
-          unset "skipped[$entry]"
+          unset "skipped[$entry]" "fuzz[$entry]"
         done < "${patches}/series"
 
-        if (( ''${#skipped[@]} )); then
-          echo "''${!skipped[*]} left the upstream series, see .agents/skills/kait2en/SKILL.md" >&2
+        for left in "''${!skipped[@]}" "''${!fuzz[@]}"; do
+          echo "$left left the upstream series, see .agents/skills/kait2en/SKILL.md" >&2
           exit 1
-        fi
+        done
       ''
       + postPatch;
 
