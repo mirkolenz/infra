@@ -29,7 +29,7 @@ in
         custom.apple-t2 = {
           model = "MacBookPro16,1";
           user = config.custom.user.login;
-          firmware = "macos";
+          firmware.enable = true;
           graphics.mode = "hybrid";
           touchid.enable = true;
           touchbar.enable = true;

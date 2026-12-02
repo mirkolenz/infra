@@ -29,6 +29,7 @@ Everything upstream offers stays available, but each feature is an option of the
 `mkPatchedDrivers` applies the patch series without fuzz, so a kernel bump that moves a hunk fails the build instead of landing it elsewhere.
 A patch whose fuzzed hunks were reviewed names its fuzz in `fuzzedPatches`, which fails once the patch applies without.
 Without `custom.apple-t2.thunderbolt.enable`, the `thunderbolt` driver cannot load, so no device tunnels PCIe through the ports, while USB and DisplayPort alternate mode keep working.
+The firmware comes from a macOS recovery image at build time, see `apple-t2-firmware`, so nothing mounts macOS at runtime.
 
 ## NixOS fork
 
