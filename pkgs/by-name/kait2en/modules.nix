@@ -5,6 +5,9 @@
 {
   lib,
   kait2en,
+  # Drivers of `packages` or `aveMembers` to leave out, such as those of
+  # features a host does not use. The rest of the stack builds without them.
+  excludedDrivers ? [ ],
 }:
 let
   # Staged into the bridge Kbuild unit from AVE.
@@ -95,6 +98,10 @@ let
     # The iMac Pro hangs during SMP resume without compatibility mode.
     ++ lib.optional (model == "iMacPro1,1") "pcie_ports=compat";
 
+  unknownDrivers = lib.subtractLists (packages ++ aveMembers) excludedDrivers;
+  builtPackages = lib.subtractLists excludedDrivers packages;
+  builtAveMembers = lib.subtractLists excludedDrivers aveMembers;
+
   # Each list above mirrors an array of an upstream installer script.
   mirrored = [
     {
@@ -114,6 +121,9 @@ let
     }
   ];
 in
+assert lib.assertMsg (
+  unknownDrivers == [ ]
+) "kait2en-modules: unknown excludedDrivers ${toString unknownDrivers}";
 kait2en.mkKbuild (finalAttrs: {
   pname = "kait2en-modules";
 
@@ -133,17 +143,14 @@ kait2en.mkKbuild (finalAttrs: {
   # fails in a second instead of after every module has compiled.
   postPatch = ''
     ${kait2en.checkUpstreamArrays mirrored}
-
-    # One Kbuild unit, so its members have to be staged into it. Built
-    # separately they would each get their own symbol versions.
+  ''
+  # One Kbuild unit, so its members have to be staged into it. Built
+  # separately they would each get their own symbol versions. The bridge's
+  # Kbuild only descends into those present.
+  + lib.optionalString (builtAveMembers != [ ]) ''
     cp -r ${
-      lib.concatMapStringsSep " " (dir: "t2-services/t2-ave/kernel/${dir}") aveMembers
+      lib.concatMapStringsSep " " (dir: "t2-services/t2-ave/kernel/${dir}") builtAveMembers
     } modules/apple-t2-bridge/
-
-    # Vendored outside `modules`, and its DKMS `PRE_BUILD` writes the header
-    # with the version it reports.
-    cp -r third-party/linux-apfs-rw modules/
-    (cd modules/linux-apfs-rw && sh genver.sh)
 
     # Fedora enables these through the Kconfig `select` of AVE and Sidecar,
     # which an out-of-tree build cannot apply, so stage only the ones the stock
@@ -164,10 +171,16 @@ kait2en.mkKbuild (finalAttrs: {
 
     stageKernelModule V4L2_MEM2MEM_DEV drivers/media/v4l2-core/v4l2-mem2mem.c
     stageKernelModule VIDEOBUF2_VMALLOC drivers/media/common/videobuf2/videobuf2-vmalloc.c
+  ''
+  # Vendored outside `modules`, and its DKMS `PRE_BUILD` writes the header
+  # with the version it reports.
+  + lib.optionalString (lib.elem "linux-apfs-rw" builtPackages) ''
+    cp -r third-party/linux-apfs-rw modules/
+    (cd modules/linux-apfs-rw && sh genver.sh)
   '';
 
   # Kbuild directly, which is all the `all` targets of upstream's Makefiles do.
-  drivers = map (package: "modules/${package}") packages;
+  drivers = map (package: "modules/${package}") builtPackages;
 
   # What the NixOS module needs, declared next to the upstream references.
   passthru = {

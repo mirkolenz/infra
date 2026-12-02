@@ -1,4 +1,5 @@
-# SMC power monitoring and the periodic full charge that recalibrates the gauge.
+# The periodic full charge that recalibrates the battery gauge, and the GNOME
+# indicator of the power the SMC measures.
 {
   flake.modules.nixos.apple-t2 =
     {
@@ -7,10 +8,28 @@
       pkgs,
       ...
     }:
+    let
+      cfg = config.custom.apple-t2;
+    in
     {
-      systemd.packages = [ pkgs.kait2en.smc-control ];
-      systemd.services.t2-smc-gaugingd.wantedBy = [ "multi-user.target" ];
+      options.custom.apple-t2 = {
+        battery.enable = lib.mkEnableOption "the periodic full charge that recalibrates the battery gauge";
 
-      environment.systemPackages = lib.optional config.services.desktopManager.gnome.enable pkgs.kait2en.power-indicator;
+        power-indicator.enable = lib.mkEnableOption ''
+          the GNOME Shell indicator of the power the SMC measures, which users
+          enable through the Extensions app
+        '';
+      };
+
+      config = lib.mkMerge [
+        (lib.mkIf cfg.battery.enable {
+          systemd.packages = [ pkgs.kait2en.smc-control ];
+          systemd.services.t2-smc-gaugingd.wantedBy = [ "multi-user.target" ];
+        })
+
+        (lib.mkIf cfg.power-indicator.enable {
+          environment.systemPackages = [ pkgs.kait2en.power-indicator ];
+        })
+      ];
     };
 }
