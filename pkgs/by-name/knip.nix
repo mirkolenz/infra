@@ -15,13 +15,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "knip";
-  version = "6.49.0";
+  version = "6.50.0";
 
   src = fetchFromGitHub {
     owner = "webpro-nl";
     repo = "knip";
     tag = "knip@${finalAttrs.version}";
-    hash = "sha256-4moyDON1B/jYgu9cAEHrfaZaPSJHoJ/6eTiSCSLRCRU=";
+    hash = "sha256-tZRCtH8X580zdsHbQRFhsRhBMrWUb+PNkrXKdCRTRvM=";
   };
 
   pnpmWorkspaces = [ "knip" ];
@@ -44,7 +44,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ;
     pnpm = pnpm_11;
     fetcherVersion = 5;
-    hash = "sha256-7pjxX88XNF7lG8sgC0wI0co/GRqZ28Z2poSDKysyrtQ=";
+    hash = "sha256-6NIVrhocR3QF5r/aN06FpXvrPVXD686PdNz79HL0oC8=";
   };
 
   nativeBuildInputs = [
