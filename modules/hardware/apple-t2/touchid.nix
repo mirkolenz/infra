@@ -15,7 +15,10 @@
       package = pkgs.kait2en.touchid;
     in
     {
-      options.custom.apple-t2.touchid.enable = lib.mkEnableOption "the Apple T2 Touch ID sensor";
+      options.custom.apple-t2.touchid.enable = lib.mkEnableOption ''
+        the Apple T2 Touch ID sensor for login and sudo, which trusts its root
+        daemon and bridgeOS to authenticate users
+      '';
 
       config = lib.mkIf config.custom.apple-t2.touchid.enable {
         services.fprintd.enable = true;
