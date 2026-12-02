@@ -55,14 +55,12 @@
             default = true;
           };
 
-        iommu.passthrough =
-          lib.mkEnableOption ''
-            IOMMU passthrough for internal devices, which upstream sets for audio
-            and suspend. Without it the IOMMU also isolates their DMA
-          ''
-          // {
-            default = true;
-          };
+        iommu.passthrough = lib.mkEnableOption ''
+          IOMMU passthrough for every internal device, as upstream sets for
+          audio and suspend. Without it only the T2 gets it, while the IOMMU
+          isolates the DMA of the others, such as the Wi-Fi and Bluetooth
+          chips that run firmware on radio input
+        '';
 
         wireless.debug = lib.mkEnableOption "the debug messages of brcmfmac, which upstream keeps";
       };
@@ -82,15 +80,27 @@
           ]
           ++ lib.optional cfg.thunderbolt.enable pkgs.kait2en.thunderbolt;
 
-          boot.initrd.kernelModules = drivers.earlyModules;
+          # Loaded by udev rather than forced like upstream, so the rule below
+          # runs before the bridge binds.
+          boot.initrd.availableKernelModules = drivers.earlyModules;
 
           boot.blacklistedKernelModules = drivers.replacedModules;
 
           # Declared and checked against upstream in `kait2en/modules.nix`.
-          boot.kernelParams = lib.subtractLists (lib.optional (!cfg.iommu.passthrough) "iommu=pt") (
-            drivers.kernelParamsFor cfg.model
-          );
+          boot.kernelParams = drivers.kernelParamsFor {
+            inherit (cfg) model;
+            iommuPassthrough = cfg.iommu.passthrough;
+          };
         }
+
+        # The T2 already sees the storage it encrypts, and its functions get
+        # an identity domain before their drivers bind, which is when the
+        # kernel lets a group change it.
+        (lib.mkIf (!cfg.iommu.passthrough) {
+          boot.initrd.services.udev.rules = ''
+            ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x106b", ATTR{iommu_group/type}="identity"
+          '';
+        })
 
         # A blacklist only stops loading by alias, this also stops loading by
         # name and as a dependency of `thunderbolt_net`.

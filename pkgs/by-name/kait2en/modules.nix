@@ -88,13 +88,15 @@ let
   ];
 
   # Upstream filters `ADD_ARGS` by the DMI product name after building it,
-  # a null model keeps all of them like on an unknown machine.
+  # a null model keeps all of them like on an unknown machine. Without
+  # `iommuPassthrough`, `apple-t2/kernel.nix` passes the T2 alone through.
   kernelParamsFor =
-    model:
-    # The Ethernet controllers of the iMacs do not survive forced ASPM.
-    lib.subtractLists (lib.optional (
-      model != null && lib.hasPrefix "iMac" model
-    ) "pcie_aspm=force") kernelParams
+    { model, iommuPassthrough }:
+    lib.subtractLists (
+      # The Ethernet controllers of the iMacs do not survive forced ASPM.
+      lib.optional (model != null && lib.hasPrefix "iMac" model) "pcie_aspm=force"
+      ++ lib.optional (!iommuPassthrough) "iommu=pt"
+    ) kernelParams
     # The iMac Pro hangs during SMP resume without compatibility mode.
     ++ lib.optional (model == "iMacPro1,1") "pcie_ports=compat";
 
