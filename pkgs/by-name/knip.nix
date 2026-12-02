@@ -24,7 +24,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     hash = "sha256-tZRCtH8X580zdsHbQRFhsRhBMrWUb+PNkrXKdCRTRvM=";
   };
 
-  pnpmWorkspaces = [ "knip" ];
+  # the cli depends on the `globster` workspace package, which its `prebuild` compiles
+  pnpmWorkspaces = [
+    "knip"
+    "globster"
+  ];
 
   # pnpm always installs the workspace root, which holds the repository tooling,
   # so it is dropped from the manifest and the lockfile importer with the tools
@@ -77,12 +81,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook preInstall
 
     rm -rf node_modules packages/*/node_modules
-    pnpm install --offline --frozen-lockfile --ignore-scripts --prod --filter knip
+    pnpm install --offline --frozen-lockfile --ignore-scripts --prod --filter knip --filter globster
 
-    mkdir -p $out/lib/knip/packages/knip
+    mkdir -p $out/lib/knip/packages/{knip,globster}
     cp -r node_modules $out/lib/knip/node_modules
     cp -r packages/knip/{dist,bin,node_modules,package.json,schema.json,schema-jsonc.json} \
       $out/lib/knip/packages/knip/
+    cp -r packages/globster/{dist,node_modules,package.json} $out/lib/knip/packages/globster/
 
     # the farm also links the sibling workspace packages, the docs site, the vscode
     # extension and the language server, none of which the cli loads
