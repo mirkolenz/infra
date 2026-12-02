@@ -9,6 +9,7 @@
       ...
     }:
     let
+      inherit (config.custom.apple-t2) user;
       inherit (pkgs.kait2en) airshare drop;
       packages = [
         airshare
@@ -29,6 +30,9 @@
         hardware.bluetooth.enable = true;
         services.dbus.packages = packages;
         systemd.packages = packages;
+        # Named by the D-Bus policies of both root helpers, which upstream
+        # opens to every local user.
+        users.groups.${pkgs.kait2en.sandbox.busGroup}.members = lib.optional (user != null) user;
 
         # `t2-drop` owns the AWDL interface.
         networking.networkmanager.unmanaged = [ "interface-name:awdl*" ];

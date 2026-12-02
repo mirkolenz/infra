@@ -11,6 +11,7 @@
 }:
 let
   script = "apps/t2-dgpu-control/contrib/t2-dgpu-control-helper";
+  switcheroo.ReadWritePaths = [ "/sys/kernel/debug/vgaswitcheroo" ];
 in
 kait2en.mkScript {
   pname = "kait2en-dgpu";
@@ -44,6 +45,14 @@ kait2en.mkScript {
     substituteInPlace $out/lib/systemd/system/*.service \
       --replace-fail /usr/local/libexec/t2-dgpu-control-helper $out/bin/t2-dgpu-control-helper
   '';
+
+  # Both only switch the dGPU through vgaswitcheroo.
+  units.system = {
+    "kait2en-dgpu-off.service" = switcheroo;
+    "kait2en-dgpu-suspend.service" = switcheroo // {
+      RuntimeDirectory = "t2-dgpu-control";
+    };
+  };
 
   meta = {
     description = "Apple T2 discrete GPU power control";

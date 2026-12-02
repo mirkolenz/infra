@@ -28,6 +28,11 @@ Everything upstream offers stays available, but each feature is an option of the
 `kait2en.wireless` only applies the AWDL patches with AirShare, and drops brcmfmac's debug messages unless `custom.apple-t2.wireless.debug` asks for them.
 `mkPatchedDrivers` applies the patch series without fuzz, so a kernel bump that moves a hunk fails the build instead of landing it elsewhere.
 A patch whose fuzzed hunks were reviewed names its fuzz in `fuzzedPatches`, which fails once the patch applies without.
+Every service a package ships comes with its systemd sandbox as a drop-in, the strictest one unless the package relaxes it, see `sandbox.nix`.
+The system units run in `kait2en.slice`, whose IP filter allows link-local and multicast addresses only, and which no unit in it can widen.
+The user units cannot be filtered by address, so they only get the Unix and netlink sockets they need, except AirShare's receiver, which needs the shared network for Quick Share.
+The D-Bus policies of AirShare's root helpers only admit the group `kait2en-airshare`, and Power Explorer's root helper asks for an admin password.
+The T2's link is named `t2bridge`, and the firewall lets only root, which every daemon on it runs as, send over it.
 Without `custom.apple-t2.thunderbolt.enable`, the `thunderbolt` driver cannot load, so no device tunnels PCIe through the ports, while USB and DisplayPort alternate mode keep working.
 The firmware comes from a macOS recovery image at build time, see `apple-t2-firmware`, so nothing mounts macOS at runtime.
 

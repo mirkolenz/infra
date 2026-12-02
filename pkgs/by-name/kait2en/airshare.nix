@@ -35,9 +35,12 @@ kait2en.mkGtkApp (finalAttrs: {
       --replace-fail /usr/local/bin/ $out/bin/
   '';
 
+  # Upstream lets every local user open a hotspot through the root helper,
+  # here only the group `apple-t2/airshare.nix` declares.
   postInstall = ''
     mkdir -p $out/libexec
     mv $out/bin/t2-quickshare-hotspot $out/libexec/
+    ${kait2en.sandbox.restrictBus "$out/share/dbus-1/system.d/org.t2airshare.QuickShareHotspot.conf"}
 
     install -Dm444 -t $out/share/applications $cargoRoot/integration/org.t2airshare.send.desktop
     install -Dm444 -t $out/share/nautilus-python/extensions $cargoRoot/integration/t2-airshare-send.py
@@ -58,6 +61,18 @@ kait2en.mkGtkApp (finalAttrs: {
   ];
 
   passthru.port = 8771;
+
+  # The hotspot helper speaks no IP itself. The receiver needs the shared
+  # network for Quick Share, which the user manager cannot limit to addresses.
+  units = {
+    system."t2-quickshare-hotspot.service" = kait2en.sandbox.airshare;
+    user."t2-airshare.service".RestrictAddressFamilies = [
+      "AF_INET"
+      "AF_INET6"
+      "AF_NETLINK"
+      "AF_BLUETOOTH"
+    ];
+  };
 
   meta = {
     description = "Quick Share and AirDrop for Macs with an Apple T2 security chip";

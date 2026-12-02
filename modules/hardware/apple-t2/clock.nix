@@ -20,10 +20,14 @@
 
       systemd.services.apple-t2-rtc-sync = {
         description = "Write the synchronized system time to the T2 SMC clock";
-        serviceConfig = {
+        # Without the adjtime file, the system stays read-only to it.
+        serviceConfig = pkgs.kait2en.sandbox.settings "system" {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStart = "${lib.getExe' pkgs.util-linux "hwclock"} --systohc --utc";
+          ExecStart = "${lib.getExe' pkgs.util-linux "hwclock"} --systohc --utc --noadjfile";
+          PrivateDevices = false;
+          DeviceAllow = [ "char-rtc rw" ];
+          CapabilityBoundingSet = [ "CAP_SYS_TIME" ];
         };
       };
     };

@@ -18,6 +18,9 @@ kait2en.mkGtkApp {
 
   cargoHash = "sha256-jZR0pakLlqY3SpM/mZjgkJZkD6n63ifYrwNnMRNFUNw=";
 
+  # It writes the limits of the CPU, GPU and cooling devices.
+  units.system."t2-zonepowerd.service".ReadWritePaths = [ "/sys/devices" ];
+
   meta = {
     description = "Apple T2 SMC power limit daemon";
     mainProgram = "t2-zonepower-gtk";

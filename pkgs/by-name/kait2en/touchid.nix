@@ -36,6 +36,14 @@ kait2en.mkService {
   # Binding an identity runs `fprintd-enroll`, which answers itself.
   runtimeInputs."bin/t2-touchid" = [ fprintd ];
 
+  # It watches the keyboard through libinput.
+  units.system."kait2en-t2-touchid.service" =
+    kait2en.sandbox.bridge
+    // kait2en.sandbox.input
+    // {
+      CapabilityBoundingSet = [ "CAP_NET_RAW" ];
+    };
+
   meta = {
     description = "Apple T2 Touch ID bridge for fprintd";
     mainProgram = "t2-touchid";

@@ -15,6 +15,7 @@ lib.extendMkDerivation {
     "integration"
     "bridge"
     "runtimeInputs"
+    "units"
     "userUnits"
   ];
   extendDrvArgs =
@@ -29,7 +30,9 @@ lib.extendMkDerivation {
       bridge ? false,
       # The packages each program, relative to the output, finds on its PATH.
       runtimeInputs ? { },
-      # The units of `systemd` that belong to the graphical session.
+      # The sandbox overrides of its `system` and `user` units, see `sandbox.nix`.
+      units ? { },
+      # Its units that belong to the graphical session.
       userUnits ? [ ],
       nativeBuildInputs ? [ ],
       meta ? { },
@@ -56,12 +59,15 @@ lib.extendMkDerivation {
             substituteInPlace $out/lib/systemd/system/*.service --replace-fail /usr/local/ $out/
           fi
         ''
+        # Those a package installs itself are left where it puts them.
+        + lib.concatMapStrings (unit: ''
+          if [ -e $out/lib/systemd/system/${unit} ]; then
+            install -Dm444 -t $out/lib/systemd/user $out/lib/systemd/system/${unit}
+            rm $out/lib/systemd/system/${unit}
+          fi
+        '') userUnits
         + lib.optionalString (userUnits != [ ]) ''
-          install -d $out/lib/systemd/user
-          ${lib.concatMapStrings (unit: ''
-            mv $out/lib/systemd/system/${unit} $out/lib/systemd/user/
-          '') userUnits}
-          rmdir --ignore-fail-on-non-empty $out/lib/systemd/system
+          [ ! -d $out/lib/systemd/system ] || rmdir --ignore-fail-on-non-empty $out/lib/systemd/system
         ''
         + ''
 
@@ -81,6 +87,8 @@ lib.extendMkDerivation {
         + lib.concatMapAttrsStringSep "\n" (program: packages: ''
           wrapProgram $out/${program} --prefix PATH : ${lib.makeBinPath packages}
         '') runtimeInputs;
+
+      preFixup = kait2en.sandbox.install units;
 
       nativeInstallCheckInputs = [ udevCheckHook ];
       doInstallCheck = true;

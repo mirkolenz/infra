@@ -1,6 +1,6 @@
 # Upstream's diagnostic apps: bridgeOS processes and logs, the power state of
 # every device, and the SMC sensors. Power Explorer and SMC Control run their
-# privileged helpers through pkexec, the former without asking for a password.
+# privileged helpers through pkexec, both asking for an admin password.
 {
   flake.modules.nixos.apple-t2 =
     {

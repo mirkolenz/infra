@@ -41,6 +41,9 @@ kait2en.mkGtkApp {
       ];
     }}
     install -Dm444 -t $out/share/polkit-1/actions $cargoRoot/org.t2powerexplorer.policy
+    # Upstream runs the helper as root without asking.
+    substituteInPlace $out/share/polkit-1/actions/org.t2powerexplorer.policy \
+      --replace-fail '<allow_active>yes</allow_active>' '<allow_active>auth_admin_keep</allow_active>'
   '';
 
   meta = {

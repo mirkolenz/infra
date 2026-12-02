@@ -68,6 +68,7 @@ Upstream rejects issues and pull requests it believes an AI wrote, so never open
    `<patch> left the upstream series` means its `skippedPatches` entry must go, and a patch the check lists as skipped upstream from a kernel version on needs one, conditioned on the version the installer names.
    Keep the conditions of `skippedPatches` aligned with the versions upstream names for its temporary workarounds.
    `<patch> does not apply` may only need fuzz: review where each fuzzed hunk lands before naming the fuzz in `fuzzedPatches`, and `<patch> no longer needs its fuzzedPatches entry` means the entry must go.
+   `the sandbox of <unit> names no unit of the package` means upstream renamed or dropped a unit, whose `units` entry must follow.
 
 6. Build the host, which also catches module options that moved.
 

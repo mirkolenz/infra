@@ -19,6 +19,7 @@
       daemons =
         lib.optionalAttrs cfg.ave.enable { kait2en-t2-remote = pkgs.kait2en.ave; }
         // lib.optionalAttrs cfg.touchid.enable { kait2en-t2-touchid = pkgs.kait2en.touchid; };
+      packages = lib.attrValues daemons;
 
       # The address of the T2's bridge interface, the same on every T2 Mac.
       mac = "ac:de:48:00:11:22";
@@ -28,14 +29,17 @@
         linkConfig.Unmanaged = true;
       };
 
+      # Named by the firewall rule below and the units' sandboxes.
+      inherit (pkgs.kait2en.sandbox) interface;
+
       # The shared helper runs every executable in one directory.
       hooks = pkgs.symlinkJoin {
         name = "apple-t2-sleep-hooks";
-        paths = lib.attrValues daemons;
+        paths = packages;
       };
 
       # The net device tagged below by its USB IDs.
-      bridgeDevice = "dev-t2bridge.device";
+      bridgeDevice = "dev-${interface}.device";
     in
     {
       options.custom.apple-t2.ave.enable = lib.mkEnableOption "the Apple T2 audio and video engine";
@@ -49,6 +53,43 @@
           systemd.network.networks."10-t2-ethernet" = network;
           # The initrd loads `cdc_ncm` for USB Ethernet adapters, which also brings up the link.
           boot.initrd.systemd.network.networks."10-t2-ethernet" = network;
+
+          # The daemons find the link through sysfs, so a fixed name changes
+          # nothing for them but lets the firewall single it out.
+          systemd.network.links."10-t2-bridge" = {
+            matchConfig = {
+              MACAddress = mac;
+              Driver = "cdc_ncm";
+            };
+            linkConfig.Name = interface;
+          };
+
+          # Every daemon reaching the T2 runs as root, so nobody else gets to
+          # talk to bridgeOS, and bridgeOS reaches neither the host's services
+          # nor anything beyond it. Neighbour discovery the kernel sends has
+          # no socket owner and passes.
+          networking.nftables.tables.apple-t2-bridge = {
+            family = "inet";
+            content = ''
+              chain input {
+                type filter hook input priority filter; policy accept;
+                iifname "${interface}" ct state established,related accept
+                iifname "${interface}" icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert } accept
+                iifname "${interface}" drop
+              }
+
+              chain forward {
+                type filter hook forward priority filter; policy accept;
+                iifname "${interface}" drop
+                oifname "${interface}" drop
+              }
+
+              chain output {
+                type filter hook output priority filter; policy accept;
+                oifname "${interface}" meta skuid != 0 drop
+              }
+            '';
+          };
         }
 
         (lib.mkIf (daemons != { }) {
@@ -57,10 +98,10 @@
           # Upstream's rule brings the link up with a kernel link-local address.
           services.udev.packages = [ ncm ];
           services.udev.extraRules = ''
-            SUBSYSTEM=="net", SUBSYSTEMS=="usb", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="8233", TAG+="systemd", ENV{SYSTEMD_ALIAS}="/dev/t2bridge"
+            SUBSYSTEM=="net", KERNEL=="${interface}", SUBSYSTEMS=="usb", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="8233", TAG+="systemd", ENV{SYSTEMD_ALIAS}="/dev/${interface}"
           '';
 
-          systemd.packages = [ ncm ] ++ lib.attrValues daemons;
+          systemd.packages = [ ncm ] ++ packages;
 
           systemd.services =
             lib.mapAttrs (_: _: {

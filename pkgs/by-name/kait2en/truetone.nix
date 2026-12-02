@@ -6,6 +6,7 @@
   glib,
 }:
 kait2en.mkGtkApp {
+  userUnits = [ "t2-truetone.service" ];
   version = "0.1.16-unstable-2026-11-29";
 
   src = kait2en.fetchSource {
@@ -17,7 +18,6 @@ kait2en.mkGtkApp {
   cargoHash = "sha256-U5hRhVAy05GRiOQ7jzo+9q3islUwET5M3W2X4u/8UGE=";
 
   appId = "org.t2truetone.gtk";
-  userUnits = [ "t2-truetone.service" ];
 
   # It switches GNOME's own automatics and enables the extension through `gsettings`.
   runtimeInputs."bin/t2truetone" = [ glib ];
@@ -28,6 +28,8 @@ kait2en.mkGtkApp {
     mkdir -p $out/share/gnome-shell/extensions
     cp -r $cargoRoot/integration/gnome-shell/* $out/share/gnome-shell/extensions
   '';
+
+  units.user."t2-truetone.service".RestrictAddressFamilies = [ "AF_NETLINK" ];
 
   meta = {
     description = "Ambient white point, evening mode and automatic brightness for Apple T2 MacBooks on GNOME";

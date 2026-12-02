@@ -81,6 +81,20 @@ kait2en.mkService {
   # It reads the volume levels through `wpctl`.
   runtimeInputs."bin/kait2en-touchbar" = [ wireplumber ];
 
+  # The root units reset the panel through usbfs and switch its USB
+  # configuration in sysfs. The daemon draws to DRM, types through uinput and
+  # finds both through udev.
+  units = {
+    system =
+      lib.genAttrs [ "kait2en-touchbar-attach.service" "kait2en-touchbar-session@.service" ]
+        (_: {
+          PrivateDevices = false;
+          DeviceAllow = [ "char-usb_device rw" ];
+          ReadWritePaths = [ "/sys/devices" ];
+        });
+    user."kait2en-touchbar.service".RestrictAddressFamilies = [ "AF_NETLINK" ];
+  };
+
   meta = {
     description = "Touch Bar daemon for Macs with an Apple T2 security chip";
     mainProgram = "kait2en-touchbar";

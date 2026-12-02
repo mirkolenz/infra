@@ -48,6 +48,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     ${kait2en.installLicenses finalAttrs}
   '';
 
+  # The hooks only talk to the daemons over their sockets.
+  preFixup = kait2en.sandbox.install { };
+
   nativeInstallCheckInputs = [ udevCheckHook ];
   doInstallCheck = true;
 

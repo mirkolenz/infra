@@ -26,6 +26,12 @@ kait2en.mkGtkApp {
       --replace-fail /usr/sbin/hwclock ${lib.getExe' util-linux "hwclock"}
   '';
 
+  # It writes the charge limit of the SMC, and its state.
+  units.system."t2-smc-gaugingd.service" = {
+    ReadWritePaths = [ "/sys/devices" ];
+    StateDirectory = "t2-smc-control";
+  };
+
   meta = {
     description = "Apple T2 SMC sensor and battery viewer";
     mainProgram = "t2-smc-control";

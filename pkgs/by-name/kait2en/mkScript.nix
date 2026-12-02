@@ -9,12 +9,15 @@ lib.extendMkDerivation {
   excludeDrvArgNames = [
     "script"
     "runtimeInputs"
+    "units"
   ];
   extendDrvArgs =
     finalAttrs:
     {
       script,
       runtimeInputs ? [ ],
+      # The sandbox overrides of its units, see `sandbox.nix`.
+      units ? { },
       meta ? { },
       ...
     }:
@@ -34,6 +37,8 @@ lib.extendMkDerivation {
 
         runHook postInstall
       '';
+
+      preFixup = kait2en.sandbox.install units;
 
       strictDeps = true;
       __structuredAttrs = true;

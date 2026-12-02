@@ -36,6 +36,18 @@ kait2en.mkService {
     }}
   '';
 
+  # It loads the AVE drivers itself, and serves its CLI on a socket directly
+  # under `/run`.
+  units.system."kait2en-t2-remote.service" = kait2en.sandbox.bridge // {
+    ProtectSystem = "full";
+    ProtectKernelModules = false;
+    CapabilityBoundingSet = [
+      "CAP_NET_RAW"
+      "CAP_SYS_MODULE"
+    ];
+    SystemCallFilter = [ "@module" ];
+  };
+
   meta = {
     description = "Apple T2 AVE service daemon";
     mainProgram = "t2remote";
