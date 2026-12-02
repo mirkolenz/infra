@@ -39,11 +39,9 @@ ast-grep run --pattern '<shape>' <path>
 oxlint --type-aware --type-check
 knip
 
-# ruff, ty, basedpyright, vulture: python linting, type checking, and unreachable code.
-# the two type checkers disagree usefully
-uv run ruff check
-uv run ty check
-uv run basedpyright --level error
+# ruff, ty, vulture: python linting, type checking, and unreachable code
+ruff check
+ty check
 vulture <path>
 
 # golangci-lint, nilaway: the go linter, and nil-panic paths nothing else reports

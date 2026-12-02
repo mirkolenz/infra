@@ -48,7 +48,7 @@ oxlint --type-aware --type-check
 
 # ruff, perflint: python idioms from pyupgrade, refurb, and perflint,
 # and the loop-invariant work ruff does not cover
-uv run ruff check --select UP,FURB,PERF
+ruff check --select UP,FURB,PERF
 perflint <path>
 
 # vulture, deptry: python code nothing reaches, and dependencies nothing imports
