@@ -1,0 +1,9 @@
+{
+  "tag_name": "v26.11.4",
+  "assets": {
+    "mlx-serve-bin-macos-arm64.tar.gz": {
+      "id": 798021127,
+      "digest": "sha256:2079e8649b4a25aed267bf43117ef23b026c833453f0cdd0eff2d328aa1e0832"
+    }
+  }
+}
