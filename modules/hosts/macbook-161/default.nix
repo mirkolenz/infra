@@ -26,18 +26,15 @@ in
           "${inputs.nixos-hardware}/common/cpu/intel/coffee-lake"
         ];
 
+        # Business use, so only what the hardware needs to work. Everything
+        # else upstream offers is an option of the module, see its files.
         custom.apple-t2 = {
           model = "MacBookPro16,1";
           user = config.custom.user.login;
           firmware.enable = true;
           graphics.mode = "hybrid";
-          touchid.enable = true;
-          touchbar.enable = true;
-          kbd-backlight.enable = true;
-          airshare.enable = true;
-          truetone.enable = true;
-          ave.enable = true;
-          zone-power.enable = true;
+          # USB and DisplayPort alternate mode work without it.
+          thunderbolt.enable = false;
         };
 
         # The Intel GPU module loads i915 from the initrd, which would put a
@@ -55,12 +52,7 @@ in
           configurationLimit = 3;
         };
 
-        environment.systemPackages = with pkgs; [
-          brightnessctl
-          kait2en.debug
-          kait2en.power-explorer
-          kait2en.smc-control
-        ];
+        environment.systemPackages = [ pkgs.brightnessctl ];
       };
   };
 }
