@@ -3,6 +3,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -121,10 +122,7 @@ in
         "--adapter"
         "caddyfile"
       ];
-      serviceConfig = {
-        KeepAlive = true;
-        RunAtLoad = true;
-        ThrottleInterval = 10;
+      serviceConfig = lib'.launchd.server // {
         WorkingDirectory = cfg.dataDir;
         StandardOutPath = "${cfg.logDir}/launchd.log";
         StandardErrorPath = "${cfg.logDir}/launchd.log";

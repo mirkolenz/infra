@@ -3,6 +3,7 @@
 {
   config,
   lib,
+  lib',
   modulesPath,
   ...
 }:
@@ -13,15 +14,8 @@ let
   logFile = repo: job: "${repo.dirs.log}/${job}.log";
 
   jobConfig = repo: {
-    backup = {
-      StartCalendarInterval = repo.interval;
-      ProcessType = "Background";
-    };
-    server = {
-      KeepAlive = true;
-      RunAtLoad = true;
-      ThrottleInterval = 10;
-    };
+    backup = lib'.launchd.schedule repo.interval;
+    server = lib'.launchd.server;
   };
 in
 {

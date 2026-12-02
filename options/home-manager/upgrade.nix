@@ -1,5 +1,6 @@
 {
   lib,
+  lib',
   config,
   pkgs,
   ...
@@ -89,22 +90,21 @@ in
       };
     };
 
-    # launchd catches up on a missed run after sleep, like a persistent timer
     launchd.agents.${name} = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       enable = true;
       # unlike the default gui domain, the user domain outlives a logout and
       # starts at boot without a login when home-manager runs under nix-darwin
       domain = "user";
-      config = {
-        ProgramArguments = [ (lib.getExe upgrade) ];
-        StartCalendarInterval = [
+      config =
+        lib'.launchd.schedule [
           {
             Hour = cfg.hour;
             Minute = cfg.minute;
           }
-        ];
-        ProcessType = "Background";
-      };
+        ]
+        // {
+          ProgramArguments = [ (lib.getExe upgrade) ];
+        };
     };
   };
 }

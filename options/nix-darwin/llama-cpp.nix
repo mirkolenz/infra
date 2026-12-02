@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -8,7 +9,7 @@ let
   cfg = config.services.llama-cpp;
   inherit (lib) types;
   iniFormat = pkgs.formats.ini { };
-  user = "_llamacpp";
+  user = "llamacpp";
 in
 {
   options = {
@@ -131,50 +132,15 @@ in
         LLAMA_CACHE = cfg.cache;
       };
       command = lib.escapeShellArgs (
-        [
-          (lib.getExe' cfg.package "llama-server")
-        ]
-        ++ lib.cli.toCommandLine (optionName: {
-          option = if lib.stringLength optionName > 1 then "--${optionName}" else "-${optionName}";
-          sep = null;
-          explicitBool = false;
-          formatArg = lib.generators.mkValueStringDefault { };
-        }) cfg.settings
+        [ (lib.getExe' cfg.package "llama-server") ] ++ lib'.toCommandLine cfg.settings
       );
-      serviceConfig = {
-        KeepAlive = true;
-        RunAtLoad = true;
-        ExitTimeOut = 60;
-        ThrottleInterval = 10;
-        UserName = user;
-        GroupName = user;
-        WorkingDirectory = cfg.home;
-        StandardOutPath = cfg.log;
-        StandardErrorPath = cfg.log;
-      };
+      inherit (config.custom.serviceUsers.${user}) serviceConfig;
     };
 
-    users = {
-      users.${user} = {
-        uid = config.ids.uids.${user};
-        gid = config.users.groups.${user}.gid;
-        shell = lib.mkDefault null;
-        inherit (cfg) home;
-        description = "LLaMA C++ service user";
-        isHidden = true;
-      };
-      groups.${user} = {
-        gid = config.ids.gids.${user};
-        description = "LLaMA C++ service group";
-      };
+    custom.serviceUsers.${user} = {
+      description = "LLaMA C++ service";
+      inherit (cfg) home log;
+      dirs = [ cfg.cache ];
     };
-
-    system.activationScripts.preActivation.text = ''
-      mkdir -p "${cfg.home}" "${cfg.cache}"
-      touch "${cfg.log}"
-      chown ${toString config.ids.uids.${user}}:${
-        toString config.ids.gids.${user}
-      } "${cfg.home}" "${cfg.cache}" "${cfg.log}"
-    '';
   };
 }

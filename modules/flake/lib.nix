@@ -24,6 +24,32 @@
       "max"
     ];
 
+    # GNU-style arguments of an attribute set: `-x` for a single letter, `--name` otherwise.
+    # `true` adds the bare flag, `false` and `null` drop it, and a list repeats it.
+    toCommandLine = lib.cli.toCommandLine (name: {
+      option = if lib.stringLength name > 1 then "--${name}" else "-${name}";
+      sep = null;
+      explicitBool = false;
+      formatArg = lib.generators.mkValueStringDefault { };
+    });
+
+    # Presets of launchd jobs, to merge with their own keys.
+    launchd = {
+      # a server that launchd starts at load and restarts whenever it exits
+      server = {
+        KeepAlive = true;
+        RunAtLoad = true;
+        ThrottleInterval = 10;
+        ExitTimeOut = 60;
+      };
+      # a job on a calendar interval, which launchd catches up on after sleep,
+      # throttled like Time Machine to keep the system responsive
+      schedule = interval: {
+        StartCalendarInterval = interval;
+        ProcessType = "Background";
+      };
+    };
+
     # A value home-manager links rather than writes.
     inherit (inputs.home-manager.lib.hm.strings) isPathLike;
 

@@ -3,6 +3,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   modulesPath,
   ...
@@ -244,10 +245,7 @@ in
       name: backup:
       lib.nameValuePair "restic-backups-${name}" {
         command = "${config.custom.fullDiskAccess.shell} ${mkScript name backup}";
-        serviceConfig = {
-          StartCalendarInterval = backup.interval;
-          # throttles CPU, disk and network like Time Machine to keep the system responsive
-          ProcessType = "Background";
+        serviceConfig = lib'.launchd.schedule backup.interval // {
           UserName = backup.user;
           StandardOutPath = logFile name;
           StandardErrorPath = logFile name;
