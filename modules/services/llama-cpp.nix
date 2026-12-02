@@ -1,8 +1,8 @@
-# Local LLM inference server (llama.cpp) on macOS.
+# Local LLM inference server (llama.cpp) on macOS, replaced by mlx-serve.
 {
   flake.modules.darwin.default = {
     services.llama-cpp = {
-      enable = true;
+      enable = false;
       # https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
       presets = {
         "*" = {
@@ -38,23 +38,6 @@
           temperature = 1.0;
           top-k = 20;
           top-p = 0.95;
-          # keep-sorted end
-        };
-        # https://unsloth.ai/docs/models/inkling-2-mini#recommended-settings
-        # https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md#dspark-draft-dspark
-        # The 8-bit quant keeps the original NVFP4 experts, so it is lossless at 23 GB.
-        # The repo ships the DSpark drafter as a sidecar, fetched for `draft-dspark`.
-        "inkling-2-mini" = {
-          # keep-sorted start
-          hf-repo = "unsloth/Inkling-2-Mini-GGUF:UD-Q8_K_XL";
-          min-p = 0.0;
-          reasoning-effort = "xhigh"; # the template defaults to high
-          spec-draft-n-max = 3;
-          spec-draft-sampling = "probabilistic";
-          spec-type = "ngram-mod,draft-dspark";
-          temperature = 1.0;
-          top-k = 0;
-          top-p = 1.0;
           # keep-sorted end
         };
       };
