@@ -17,6 +17,7 @@ lib.extendMkDerivation {
     "runtimeInputs"
     "units"
     "userUnits"
+    "sysfs"
   ];
   extendDrvArgs =
     finalAttrs:
@@ -34,17 +35,22 @@ lib.extendMkDerivation {
       units ? { },
       # Its units that belong to the graphical session.
       userUnits ? [ ],
+      # The rules of `sandbox.installGrants` for the devices its system units
+      # write, which then run without root in the group `passthru.sysfsGroup`.
+      sysfs ? [ ],
       nativeBuildInputs ? [ ],
       meta ? { },
       postInstall ? "",
+      passthru ? { },
       ...
     }:
     let
       inherit (src) root;
-      component = lib.removePrefix "t2-" (baseNameOf root);
+      pname = "kait2en-${lib.removePrefix "t2-" (baseNameOf root)}";
+      sysfsGroup = "${pname}-sysfs";
     in
     {
-      pname = "kait2en-${component}";
+      inherit pname;
 
       cargoRoot = root;
       buildAndTestSubdir = root;
@@ -83,12 +89,18 @@ lib.extendMkDerivation {
           substituteInPlace $out/lib/systemd/system/*.service \
             --replace-fail ' network-online.target' ""
         ''
+        + lib.optionalString (sysfs != [ ]) (kait2en.sandbox.installGrants sysfsGroup sysfs)
         + postInstall
         + lib.concatMapAttrsStringSep "\n" (program: packages: ''
           wrapProgram $out/${program} --prefix PATH : ${lib.makeBinPath packages}
         '') runtimeInputs;
 
-      preFixup = kait2en.sandbox.install units;
+      preFixup = kait2en.sandbox.install {
+        inherit units;
+        system = lib.optionalAttrs (sysfs != [ ]) (kait2en.sandbox.sysfs sysfsGroup);
+      };
+
+      passthru = passthru // lib.optionalAttrs (sysfs != [ ]) { inherit sysfsGroup; };
 
       nativeInstallCheckInputs = [ udevCheckHook ];
       doInstallCheck = true;

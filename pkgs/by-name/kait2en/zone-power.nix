@@ -18,8 +18,36 @@ kait2en.mkGtkApp {
 
   cargoHash = "sha256-jZR0pakLlqY3SpM/mZjgkJZkD6n63ifYrwNnMRNFUNw=";
 
-  # It writes the limits of the CPU, GPU and cooling devices.
-  units.system."t2-zonepowerd.service".ReadWritePaths = [ "/sys/devices" ];
+  # The limits of the CPU, GPU and cooling devices it writes. i915 adds its
+  # attributes after the card appears, and cpufreq returns with an offlined CPU.
+  sysfs = [
+    {
+      match = ''SUBSYSTEM=="hwmon", ATTR{name}=="t2smc"'';
+      attributes = [
+        "smc_cpu_floor"
+        "smc_igpu_steps"
+        "smc_dgpu_steps"
+      ];
+    }
+    {
+      match = ''SUBSYSTEM=="hwmon", ATTR{name}=="amdgpu"'';
+      attributes = [ "power1_cap" ];
+    }
+    {
+      action = "add|bind";
+      match = ''SUBSYSTEM=="pci", DRIVER=="i915"'';
+      attributes = [ "drm/card*/gt_max_freq_mhz" ];
+    }
+    {
+      match = ''SUBSYSTEM=="thermal", ATTR{type}=="intel_powerclamp"'';
+      attributes = [ "cur_state" ];
+    }
+    {
+      action = "add|online";
+      match = ''SUBSYSTEM=="cpu"'';
+      attributes = [ "cpufreq/scaling_max_freq" ];
+    }
+  ];
 
   meta = {
     description = "Apple T2 SMC power limit daemon";

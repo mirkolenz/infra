@@ -7,9 +7,30 @@
 {
   lib,
   formats,
+  writeShellScript,
+  writeText,
+  coreutils,
 }:
 let
   format = formats.systemd { };
+
+  # Opens the attributes of a device, which may be globs, to a group.
+  grant = writeShellScript "kait2en-grant" ''
+    paths=()
+
+    for attribute in "''${@:3}"; do
+      for path in "$2"/$attribute; do
+        if [ -e "$path" ]; then
+          paths+=("$path")
+        fi
+      done
+    done
+
+    if [ ''${#paths[@]} -gt 0 ]; then
+      ${lib.getExe' coreutils "chgrp"} "$1" "''${paths[@]}"
+      ${lib.getExe' coreutils "chmod"} g+w "''${paths[@]}"
+    fi
+  '';
 
   # Without the module's slice, the units still deny every other address.
   slice = "kait2en";
@@ -59,18 +80,19 @@ let
     };
   };
 
-  # The settings of a unit of `kind`, `system` or `user`. Lists in `overrides`
-  # add to the defaults, other values replace them.
+  # Lists in `overrides` add to those of `base`, other values replace them.
+  merge =
+    base: overrides:
+    base
+    // lib.mapAttrs (
+      name: value: if lib.isList value then base.${name} or [ ] ++ value else value
+    ) overrides;
+
+  # The settings of a unit of `kind`, `system` or `user`.
   settings =
     kind: overrides:
-    let
-      base = defaults.${kind};
-    in
     lib.mapAttrs (_: value: if lib.isList value then [ "" ] ++ value else value) (
-      base
-      // lib.mapAttrs (
-        name: value: if lib.isList value then base.${name} or [ ] ++ value else value
-      ) overrides
+      merge defaults.${kind} overrides
     );
 
   dropIn =
@@ -123,6 +145,38 @@ in
     ReadWritePaths = [ "/proc/sys/net" ];
   };
 
+  # What the units add that write the devices `installGrants` opens to `group`.
+  # Without root, file permissions alone decide what they write. The empty
+  # `User` and `Group` drop upstream's root for a user named after the unit.
+  sysfs = group: {
+    DynamicUser = true;
+    User = "";
+    Group = "";
+    SupplementaryGroups = [ group ];
+    ProtectKernelTunables = false;
+  };
+
+  # Installs udev rules opening devices to `group`, their node if they have one
+  # and the `attributes`, which may be globs, on the `action` of the devices
+  # `match` selects.
+  installGrants =
+    group: rules:
+    let
+      file = writeText "${group}.rules" (
+        lib.concatMapStrings (
+          {
+            match,
+            attributes,
+            action ? "add",
+          }:
+          ''
+            ACTION=="${action}", ${match}, GROUP="${group}", MODE="0660", RUN+="${grant} ${group} $sys$devpath ${toString attributes}"
+          ''
+        ) rules
+      );
+    in
+    "install -Dm444 ${file} $out/lib/udev/rules.d/70-${group}.rules\n";
+
   # Narrows the D-Bus policy of a root helper from every local user to those
   # in `busGroup`.
   restrictBus = file: ''
@@ -132,17 +186,28 @@ in
 
   # Installs the sandbox of every service the package ships, with the
   # overrides `units` maps it to by kind, `system` or `user`, and the strictest
-  # one otherwise. An override of a unit the package lacks fails the build.
+  # one otherwise. Every system unit adds `system` first. An override of a unit
+  # the package lacks fails the build.
   install =
-    units:
+    {
+      units ? { },
+      system ? { },
+    }:
     let
+      base = {
+        inherit system;
+        user = { };
+      };
       overrides = lib.concatMapAttrs (
-        kind: lib.mapAttrs' (name: value: lib.nameValuePair "${kind}/${name}" (dropIn kind value))
+        kind:
+        lib.mapAttrs' (
+          name: value: lib.nameValuePair "${kind}/${name}" (dropIn kind (merge base.${kind} value))
+        )
       ) units;
     in
     ''
       ${lib.toShellVar "overrides" overrides}
-      ${lib.toShellVar "defaults" (lib.mapAttrs (kind: _: dropIn kind { }) defaults)}
+      ${lib.toShellVar "defaults" (lib.mapAttrs dropIn base)}
 
       for kind in system user; do
         for unit in $out/lib/systemd/$kind/*.service; do

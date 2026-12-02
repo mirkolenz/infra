@@ -10,6 +10,7 @@
     }:
     let
       cfg = config.custom.apple-t2;
+      inherit (pkgs.kait2en) smc-control;
     in
     {
       options.custom.apple-t2 = {
@@ -23,8 +24,10 @@
 
       config = lib.mkMerge [
         (lib.mkIf cfg.battery.enable {
-          systemd.packages = [ pkgs.kait2en.smc-control ];
+          services.udev.packages = [ smc-control ];
+          systemd.packages = [ smc-control ];
           systemd.services.t2-smc-gaugingd.wantedBy = [ "multi-user.target" ];
+          users.groups.${smc-control.sysfsGroup} = { };
         })
 
         (lib.mkIf cfg.power-indicator.enable {

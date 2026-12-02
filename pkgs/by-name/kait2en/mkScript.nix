@@ -38,7 +38,7 @@ lib.extendMkDerivation {
         runHook postInstall
       '';
 
-      preFixup = kait2en.sandbox.install units;
+      preFixup = kait2en.sandbox.install { inherit units; };
 
       strictDeps = true;
       __structuredAttrs = true;

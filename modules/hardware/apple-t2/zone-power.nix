@@ -17,8 +17,10 @@
 
       config = lib.mkIf cfg.zone-power.enable {
         environment.systemPackages = [ package ];
+        services.udev.packages = [ package ];
         systemd.packages = [ package ];
         systemd.services.t2-zonepowerd.wantedBy = [ "multi-user.target" ];
+        users.groups.${package.sysfsGroup} = { };
       };
     };
 }
