@@ -24,7 +24,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     hash = "sha256-tZRCtH8X580zdsHbQRFhsRhBMrWUb+PNkrXKdCRTRvM=";
   };
 
-  pnpmWorkspaces = [ "knip" ];
+  # `...` also selects the workspace packages that the cli depends on
+  pnpmWorkspaces = [ "knip..." ];
 
   # pnpm always installs the workspace root, which holds the repository tooling,
   # so it is dropped from the manifest and the lockfile importer with the tools
@@ -72,19 +73,21 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   # directory. `pnpm deploy` would flatten that, but re-resolves against the registry,
   # which the offline store cannot answer, so keep the workspace layout verbatim and
   # let the relative links stay valid. The workspace install also holds the build
-  # toolchain, so only the production dependencies of the cli are reinstalled.
+  # toolchain, so only the production dependencies of the cli and its workspace
+  # dependencies are reinstalled.
   installPhase = ''
     runHook preInstall
 
     rm -rf node_modules packages/*/node_modules
-    pnpm install --offline --frozen-lockfile --ignore-scripts --prod --filter knip
+    pnpm install --offline --frozen-lockfile --ignore-scripts --prod --filter "knip..."
 
-    mkdir -p $out/lib/knip/packages/knip
+    mkdir -p $out/lib/knip/packages/{knip,globster}
     cp -r node_modules $out/lib/knip/node_modules
     cp -r packages/knip/{dist,bin,node_modules,package.json,schema.json,schema-jsonc.json} \
       $out/lib/knip/packages/knip/
+    cp -r packages/globster/{dist,node_modules,package.json} $out/lib/knip/packages/globster/
 
-    # the farm also links the sibling workspace packages, the docs site, the vscode
+    # the farm also links the other workspace packages, the docs site, the vscode
     # extension and the language server, none of which the cli loads
     find $out/lib/knip -xtype l -delete
 
