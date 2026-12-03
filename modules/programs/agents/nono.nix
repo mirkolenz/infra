@@ -248,16 +248,21 @@
               );
               set_vars = sandbox.environment.set;
             };
+            # only processes of the session reach its internal sockets, such as the one opening URLs
+            security.session_socket_auth = true;
             unsafe_macos_seatbelt_rules = lib.mkIf isDarwin seatbeltRules;
             linux = {
               # makes `unix_socket` an allowlist on Linux as well, refusing every abstract socket
               af_unix_mediation = "pathname";
               # Namespaces apart from the host. A network one would only leave through the proxy,
               # with a loopback of its own that cannot reach the host, so it is left out for localhost.
+              # The mount one masks the runtime directory and daemon sockets, with a private `/tmp`
+              # that keeps the granted temporary directory of the launcher.
               isolate = {
                 network = !sandbox.localhost;
                 ipc = true;
                 uts = true;
+                mounts = true;
               };
             };
           };
