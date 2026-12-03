@@ -1,8 +1,8 @@
 {
-  "version": "2.45.0-beta.01",
+  "version": "2.43.0",
   "hashes": {
-    "darwin_arm64": "sha256-KEt1rrPIse2LgmyfSOwD4pGqASVuul0tysItNZYF5tQ=",
-    "linux_arm64": "sha256-ikHeBHwiu4DS/tQ3A/gR3J+jdoPPVnnqnomjZ7KJU1U=",
-    "linux_amd64": "sha256-wLvWDYPZN4QEJ9lXU86FoguyjeL6eC9Z9G3wcVreIuU="
+    "darwin_arm64": "sha256-2qPVj9IIUqQGB8Hw97ThzJgsJm4IlFaNesP9yOcLmj4=",
+    "linux_arm64": "sha256-HDRrh2edqOlFegoolVAcWjuSifAPO/39/f/Uhe3fmFc=",
+    "linux_amd64": "sha256-v4YYvENdRPAkRZ8xx+bFX3SX3MTwXK8BaMWe3R+sx1E="
   }
 }

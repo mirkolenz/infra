@@ -10,7 +10,7 @@
   cacert,
   curl,
   jq,
-  beta ? true,
+  beta ? false,
   manifestFile ? ./manifest.json,
 }:
 let
