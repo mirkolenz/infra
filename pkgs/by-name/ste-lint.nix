@@ -7,14 +7,14 @@
 # A single stdlib-only script, whose repository is the asd-ste100 skill as well.
 python3Packages.buildPythonApplication {
   pname = "ste-lint";
-  version = "0-unstable-2026-11-30";
+  version = "0-unstable-2026-12-04";
   pyproject = false;
 
   src = fetchFromGitHub {
     owner = "danyuchn";
     repo = "asd-ste100-skill";
-    rev = "b390edb3521d5bc53f9cba0d4f2abfd7311464c7";
-    hash = "sha256-aRssIyWgDVdanf1hC0oUMigK6/23dcPQ/Jfo8EO3tOA=";
+    rev = "c5026c9e262e62bf8c500a46a195a92b2469765f";
+    hash = "sha256-nwIil7/7KejZFNrdsTQwsIMINzglWielqBdRaSBbFAM=";
   };
 
   installPhase = ''
