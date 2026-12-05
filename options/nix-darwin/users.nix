@@ -13,6 +13,7 @@ let
     llamacpp = 551;
     mlxserve = 552;
     splash = 553;
+    omlx = 554;
   };
   owned = user: [ user.home ] ++ user.dirs ++ lib.optional (user.log != null) user.log;
 in
