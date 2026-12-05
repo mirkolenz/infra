@@ -15,13 +15,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "shadcn";
-  version = "4.24.0";
+  version = "4.24.1";
 
   src = fetchFromGitHub {
     owner = "shadcn-ui";
     repo = "ui";
     tag = "shadcn@${finalAttrs.version}";
-    hash = "sha256-sRrMqPjIL/D+LIOLFq9NCK4EoGo9PGkt0NCGdjU1BLw=";
+    hash = "sha256-br6nL0kjguBrLeU2ItgDnhKRcgITX107GTLrBO6CSTk=";
   };
 
   pnpmWorkspaces = [ "shadcn..." ];
