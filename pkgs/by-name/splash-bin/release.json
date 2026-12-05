@@ -1,9 +1,0 @@
-{
-  "tag_name": "1.7.6",
-  "assets": {
-    "splash-1.7.6-arm64-macos26.tar.gz": {
-      "id": 830697877,
-      "digest": "sha256:c46573ebf623a2a7e54c9a1a8b676783bdca6a9ff013a47cf26743f75ef93765"
-    }
-  }
-}

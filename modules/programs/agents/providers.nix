@@ -7,8 +7,7 @@
     }@args:
     let
       llamaCpp = args.osConfig.services.llama-cpp or { enable = false; };
-      mlxServe = args.osConfig.services.mlx-serve or { enable = false; };
-      splash = args.osConfig.services.splash or { enable = false; };
+      omlx = args.osConfig.services.omlx or { enable = false; };
       pythiaTunnel = lib.head config.programs.ssh.settings.pythia-llm.data.LocalForward;
       # the models of all providers by the name they are served under
       catalog = {
@@ -51,21 +50,11 @@
           );
         };
 
-        mlx-serve = lib.mkIf mlxServe.enable {
-          label = "mlx-serve";
-          url = "http://${mlxServe.settings.host}:${toString mlxServe.settings.port}";
-          models = lib.mapAttrs (name: entry: model name entry.settings.ctx_size) mlxServe.models;
+        omlx = lib.mkIf omlx.enable {
+          label = "oMLX";
+          url = "http://${omlx.settings.server.host}:${toString omlx.settings.server.port}";
+          models = lib.mapAttrs (name: entry: model name entry.settings.max_context_window) omlx.models;
         };
-      }
-      // lib.mapAttrs' (
-        name: instance:
-        lib.nameValuePair "splash-${name}" (
-          lib.mkIf splash.enable {
-            label = "Splash ${name}";
-            url = "http://${splash.settings.host}:${toString instance.port}";
-            models.${instance.served-model-name} = model instance.served-model-name instance.max-context;
-          }
-        )
-      ) (splash.instances or { });
+      };
     };
 }

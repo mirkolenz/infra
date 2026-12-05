@@ -1,4 +1,4 @@
-# Local LLM inference server (llama.cpp) on macOS, replaced by mlx-serve.
+# Local LLM inference server (llama.cpp) on macOS, replaced by oMLX.
 {
   flake.modules.darwin.default = {
     services.llama-cpp = {
