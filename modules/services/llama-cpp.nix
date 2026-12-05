@@ -26,12 +26,16 @@
           tools = true;
           # keep-sorted end
         };
-        # https://unsloth.ai/docs/models/qwen3.6#recommended-settings
-        # the regular GGUF repo lacks the MTP head
-        "qwen3.6-35b-a3b" = {
+        # https://unsloth.ai/docs/models/qwen4#recommended-qwen4-settings
+        # every quant embeds the MTP head
+        "qwen4-35b-a3b" = {
           # keep-sorted start
-          hf-repo = "unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_XL";
+          hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
+          # reads the n-gram table from SSD on demand instead of locking it in memory
+          lazy-mode = "on";
+          load-mode = "mmap";
           min-p = 0.0;
+          override-tensor = "per_layer_token_embd=CPU";
           spec-draft-n-max = 2;
           # ngram-mod drafts repeated text for free and has priority, MTP is the fallback
           spec-type = "ngram-mod,draft-mtp";
