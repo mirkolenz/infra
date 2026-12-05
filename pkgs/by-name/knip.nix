@@ -15,13 +15,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "knip";
-  version = "6.51.0";
+  version = "6.51.1";
 
   src = fetchFromGitHub {
     owner = "webpro-nl";
     repo = "knip";
     tag = "knip@${finalAttrs.version}";
-    hash = "sha256-9jwdNTAfNgC85n5hqjVEg1YerUb6kQmp9VsOVXyZnZQ=";
+    hash = "sha256-QRN9zN0/G7aS08pEkRSiaa3zALmlqnxpUrtfE++KwHA=";
   };
 
   # `...` also selects the workspace packages that the cli depends on
