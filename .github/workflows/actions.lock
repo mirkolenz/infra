@@ -25,7 +25,7 @@ dependencies:
         repo_id: 642580244
     'determinatesystems/determinate-nix-action@v3':
         ref: 'v3'
-        commit: 'sha1-4b040423529d49b1a19ba918742e0aa9aa95031a'
+        commit: 'sha1-d807decd753207f0fad037e6bef17ded35c92b04'
         owner_id: 80991770
         repo_id: 983748827
         uses:
