@@ -6,12 +6,12 @@
 }:
 vimUtils.buildVimPlugin rec {
   pname = "copilot.lua";
-  version = "3.2.8";
+  version = "3.2.9";
   src = fetchFromGitHub {
     owner = "zbirenbaum";
     repo = "copilot.lua";
     tag = "v${version}";
-    hash = "sha256-X9ncsTJyy4NRZevePyxgNApXO3UuEfWxXt64nEm4Fxk=";
+    hash = "sha256-NfM9+ZyiaAooZioddyRp5hCWRywMgpL6oSag72zF9l8=";
   };
   meta = {
     homepage = "https://github.com/zbirenbaum/copilot.lua";

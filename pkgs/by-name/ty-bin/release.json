@@ -1,17 +1,17 @@
 {
-  "tag_name": "1.1.0",
+  "tag_name": "1.2.0",
   "assets": {
     "ty-aarch64-apple-darwin.tar.gz": {
-      "id": 826833295,
-      "digest": "sha256:851da936d2215a7337607d92bff755d54f31064c1aabd14493b09f520b00306b"
+      "id": 835013554,
+      "digest": "sha256:69872f78b5d4ec7c3dfe081108f03c1aeb3e53ca4f2a8c5225c2bc75d1eabf87"
     },
     "ty-aarch64-unknown-linux-musl.tar.gz": {
-      "id": 826833371,
-      "digest": "sha256:8e9a2c5d24f5b307cf147d27e395949b1763078963ccfda6184b6c53deb44dba"
+      "id": 835013613,
+      "digest": "sha256:54ff3bf523f798b4204606bd43ca31dccec21eddfa4b36a7da0c7caa8eb36c5f"
     },
     "ty-x86_64-unknown-linux-musl.tar.gz": {
-      "id": 826833731,
-      "digest": "sha256:8e509dbf97207fa1cf58641b7ab521e82d94c4577e64c2c2fab78001c5f85a70"
+      "id": 835014362,
+      "digest": "sha256:3be5556dde298328e670db4f4088618e8e1a5666acb67ba1c4f48c7c8ffcb6bf"
     }
   }
 }
