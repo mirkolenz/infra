@@ -1,17 +1,17 @@
 {
-  "tag_name": "v1.0.163",
+  "tag_name": "v1.0.164",
   "assets": {
     "officecli-mac-arm64": {
-      "id": 770716906,
-      "digest": "sha256:12bbe7c322a4114533bcc115e8ff6255917a35de0432c85111be534c82a9cbe1"
+      "id": 844502139,
+      "digest": "sha256:b4d2c7d9c331d898a9bc49e25e74d793862f24a8f863f9c5f4675e4c7592fce5"
     },
     "officecli-linux-arm64": {
-      "id": 770716904,
-      "digest": "sha256:94dd4e1e5db095d2eec691a74c6fd508bf4b651432aade07d41a217cf997ff83"
+      "id": 844502141,
+      "digest": "sha256:842e35581e9e5936e23e4f0bb5f458c4a92afe84d2a37462d536d5f75ea06c2a"
     },
     "officecli-linux-x64": {
-      "id": 770716899,
-      "digest": "sha256:ba4d75d293aefee222659793074d569a3f94a34a28e2894bfe6d018015cffa95"
+      "id": 844502152,
+      "digest": "sha256:5454cafbe0b923c20f2869e72ec8a01783f523e697e73726bf9f61b1a039fdcd"
     }
   }
 }
