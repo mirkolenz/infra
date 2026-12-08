@@ -14,6 +14,15 @@ let
   tomlFormat = pkgs.formats.toml { };
 
   cfg = config.programs.op;
+
+  # The app integration prompts on the local display, which hangs over SSH,
+  # so disable it while an ssh login is live to fall back to `op signin` or a service account token.
+  # Unlike SSH_CONNECTION, this holds in multiplexer panes that outlive or predate the login.
+  disableBiometricOverSsh = ''
+    if ${lib.getExe config.custom.commands.ssh-agent-alive}; then
+      export OP_BIOMETRIC_UNLOCK_ENABLED=false
+    fi
+  '';
 in
 {
   meta.maintainers = with lib.maintainers; [ mirkolenz ];
@@ -32,7 +41,7 @@ in
       '';
     };
 
-    direnv.enable = mkEnableOption "the direnv function `use_openv` that loads a 1Password Environment";
+    direnv.enable = mkEnableOption "the direnv function `use_openv` that loads a 1Password Environment by ID or name";
 
     sshAgent = {
       enable = mkEnableOption "1password ssh agent";
@@ -89,19 +98,17 @@ in
       # @arg id!       ID of the Environment
       # @arg command~  Command to run
 
-      # The app integration prompts on the local display, which hangs over SSH,
-      # so disable it while an ssh login is live to fall back to `op signin` or a service account token.
-      # Unlike SSH_CONNECTION, this holds in multiplexer panes that outlive or predate the login.
-      if ${lib.getExe config.custom.commands.ssh-agent-alive}; then
-        export OP_BIOMETRIC_UNLOCK_ENABLED=false
-      fi
-
+      ${disableBiometricOverSsh}
       exec ${cfg.program} run --environment "$argc_id" -- "''${argc_command[@]}"
     '';
 
     programs.direnv.stdlib = lib.mkIf cfg.direnv.enable ''
       use_openv() {
-        direnv_load ${lib.getExe config.custom.commands.openv} "$1" "$direnv" dump
+        # The process substitution keeps OP_BIOMETRIC_UNLOCK_ENABLED out of the loaded environment.
+        dotenv <(
+          ${disableBiometricOverSsh}
+          ${cfg.program} environment secret list "$1" --reveal --format=dotenv
+        )
       }
     '';
 
