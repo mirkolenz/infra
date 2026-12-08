@@ -30,8 +30,8 @@
         let
           mogrify = lib.getExe' pkgs.imagemagick "mogrify";
           ffmpeg = lib.getExe pkgs.ffmpeg;
-          # Keeps the aspect ratio and at most 1920 pixels of width.
-          scale = "scale='min(1920,iw)':-2:flags=lanczos";
+          # Fits into a square of --size pixels, keeping the aspect ratio and never upscaling.
+          scale = "scale='min($argc_size,iw)':'min($argc_size,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos";
         in
         {
           # https://masdilor.github.io/use-imagemagick-to-resize-and-compress-images/
@@ -100,40 +100,52 @@
             exec ${lib.getExe' pkgs.fontforge "fontforge"} -c "Open(\"$argc_source_file\"); Generate(\"$argc_target_file\");" "''${argc_fontforge_args[@]}"
           '';
           ffmpeg2web.text = /* bash */ ''
-            # @describe Convert videos for the web, at most 1920 pixels wide
+            # @describe Convert videos for the web
+            # @meta inherit-flag-options
+            # @option -s --start <SECONDS>  Skip the beginning, such as a black intro
+            # @flag -f --force              Overwrite the output file
+
+            encode() {
+              exec ${ffmpeg} ''${argc_force:+-y} ''${argc_start:+-ss "$argc_start"} -i "$argc_input_file" "$@" "$argc_output_file"
+            }
 
             # @cmd Encode a video as H.264
+            # @option -t --duration <SECONDS>  Stop after a duration
+            # @option -q --quality=23          Constant rate factor from 0 (lossless) to 51 (worst)
+            # @option --size=1920              Maximum length of the longest side in pixels
+            # @option --fps <FPS>              Maximum frame rate, dropping frames of faster videos
+            # @option --audio-bitrate=128k     Bitrate of the stereo AAC audio
+            # @flag --no-audio                 Drop the audio, such as for muted background videos
             # @arg input-file!
             # @arg output-file!
-            # @arg ffmpeg-args~  Further output arguments of ffmpeg
             video() {
-              exec ${ffmpeg} -i "$argc_input_file" \
+              audio=(-c:a aac -b:a "$argc_audio_bitrate" -ac 2)
+              [ -n "$argc_no_audio" ] && audio=(-an)
+
+              encode \
+                ''${argc_duration:+-t "$argc_duration"} \
+                ''${argc_fps:+-fpsmax "$argc_fps"} \
                 -vf "${scale}" \
                 -c:v libx264 \
+                -crf "$argc_quality" \
                 -preset veryslow \
                 -profile:v high \
                 -pix_fmt yuv420p \
-                -c:a aac \
-                -b:a 128k \
-                -ac 2 \
-                -movflags +faststart \
-                "''${argc_ffmpeg_args[@]}" \
-                "$argc_output_file"
+                "''${audio[@]}" \
+                -movflags +faststart
             }
 
             # @cmd Extract a representative frame of a video as poster image
-            # @option -s --start <SECONDS>  Skip the beginning, such as a black intro longer than the 300 analyzed frames
+            # @option -n --frames=300  Frames to pick the most representative one from, 1 takes the one at --start
+            # @option -q --quality=2   Encoder specific, such as 2 (best) to 31 for JPEG or 0 to 100 (best) for WebP
+            # @option --size=1920      Maximum length of the longest side in pixels
             # @arg input-file!
             # @arg output-file!
-            # @arg ffmpeg-args~             Further output arguments of ffmpeg
             poster() {
-              exec ${ffmpeg} ''${argc_start:+-ss "$argc_start"} -i "$argc_input_file" \
-                -vf "thumbnail=300,${scale}" \
-                -frames:v 1 \
-                -update 1 \
-                -q:v 2 \
-                "''${argc_ffmpeg_args[@]}" \
-                "$argc_output_file"
+              # The thumbnail filter needs at least 2 frames.
+              [ "$argc_frames" -gt 1 ] && thumbnail="thumbnail=$argc_frames,"
+
+              encode -vf "''${thumbnail}${scale}" -frames:v 1 -update 1 -q:v "$argc_quality"
             }
           '';
         };
