@@ -1,17 +1,17 @@
 {
-  "tag_name": "1.5.2",
+  "tag_name": "1.5.3",
   "assets": {
     "pyrefly-macos-arm64.tar.gz": {
-      "id": 825608506,
-      "digest": "sha256:43052b41c9f4d3e13fd8b4750bb5cbe5cf2d232c90769d56eb427f3e0890379a"
+      "id": 852555681,
+      "digest": "sha256:2b56872d1041d012c9cb996559035c2a33a7a08b9667e8ac456c552b385b490f"
     },
     "pyrefly-linux-arm64-musl.tar.gz": {
-      "id": 825608371,
-      "digest": "sha256:1a83abf396b9109378a1884714bdd8c8be4136cae7c96ad3f714307023552a3d"
+      "id": 852555515,
+      "digest": "sha256:e0128691dc3f0b3f5824f9a6f627ea92b02319a62afa95d66f6496d8786c1d26"
     },
     "pyrefly-linux-x86_64-musl.tar.gz": {
-      "id": 825608447,
-      "digest": "sha256:899c002d068fdc7eea08ce8b376d842068636069dc8b9d5f0658290bbb800333"
+      "id": 852555634,
+      "digest": "sha256:702992b8053ddb8c671413fbb6d42e8374518013033858b6979758feb8c1a0c9"
     }
   }
 }
