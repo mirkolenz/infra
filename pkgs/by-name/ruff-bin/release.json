@@ -1,17 +1,17 @@
 {
-  "tag_name": "0.17.6",
+  "tag_name": "0.17.7",
   "assets": {
     "ruff-aarch64-apple-darwin.tar.gz": {
-      "id": 768306954,
-      "digest": "sha256:72a886253072cd1bb6a5978a33a5a7add848ee315a8b0f1589f164a11c26328d"
+      "id": 861229879,
+      "digest": "sha256:85eeaf4bebec0a151e030f923096612a2a4eb6b55c676a8842f407ad2fac5ccf"
     },
     "ruff-aarch64-unknown-linux-musl.tar.gz": {
-      "id": 768306997,
-      "digest": "sha256:dc96feed20df78c9498106cd2483e710a4db8b00b13a75954b2a37bc9f61e65c"
+      "id": 861229948,
+      "digest": "sha256:884bfa9e9b31a667ae92354a9ed8726db026202dd7e4acc8796c705c288793e9"
     },
     "ruff-x86_64-unknown-linux-musl.tar.gz": {
-      "id": 768307355,
-      "digest": "sha256:3c8d5a4264558df8b1587ce32409b658069b6a1ef5bfe4d279431eb1db62a183"
+      "id": 861230413,
+      "digest": "sha256:f1be1196d663ca7cb4809fdb9fa1739987e6b4bde5a34b3b699d489199cdc212"
     }
   }
 }
