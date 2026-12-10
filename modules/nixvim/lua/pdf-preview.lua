@@ -202,7 +202,7 @@ local function open(pdf)
   end
 
   local function map(lhs, rhs)
-    vim.keymap.set("n", lhs, rhs, { buffer = state.buf, nowait = true })
+    vim.keymap.set("n", lhs, rhs, { buf = state.buf, nowait = true })
   end
 
   map("]", function()

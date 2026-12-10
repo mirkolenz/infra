@@ -8,13 +8,12 @@
           folding.enable = true;
           highlight.enable = true;
           indent.enable = true;
-          # Neovim bundles the c, lua, markdown, query, vim, and vimdoc parsers.
+          # Neovim bundles the c, diff, lua, markdown, query, vim, and vimdoc parsers.
           grammarPackages = lib.mkDefault (
             with config.plugins.treesitter.package.builtGrammars;
             [
               bash
               comment
-              diff
               fish
               git_config
               git_rebase
