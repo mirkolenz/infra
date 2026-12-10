@@ -63,6 +63,28 @@ let
 
   entriesOf = root: map (entry: "${root}/${entry}");
 
+  # the executable as `cmd` with the environment variables `env`
+  wrap =
+    cmd: env:
+    pkgs.runCommandLocal cmd
+      {
+        nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
+        meta.mainProgram = cmd;
+      }
+      ''
+        makeBinaryWrapper ${lib.getExe package} $out/bin/${cmd} ${
+          lib.escapeShellArgs (
+            lib.concatLists (
+              lib.mapAttrsToList (name: value: [
+                "--set"
+                name
+                value
+              ]) env
+            )
+          )
+        }
+      '';
+
   # completions delegate to those of the regular executable
   mkLauncher =
     name: installation:
@@ -71,13 +93,11 @@ let
     in
     pkgs.symlinkJoin {
       name = cmd;
-      nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
-      postBuild = ''
-        makeBinaryWrapper ${lib.getExe package} $out/bin/${cmd} \
-          --set ${envVar} ${installation.dir} \
-          --set AGENTS_INSTALLATION ${name}
-      '';
       paths = [
+        (wrap cmd {
+          ${envVar} = installation.dir;
+          AGENTS_INSTALLATION = name;
+        })
         (pkgs.writeTextDir "share/fish/vendor_completions.d/${cmd}.fish" ''
           complete --command ${cmd} --wraps ${exe}
         '')
@@ -167,9 +187,13 @@ in
       '';
     };
 
+    # The regular one points `envVar` at its directory as well, so the agent keeps its state
+    # within the config directory instead of beside it, such as `.claude.json` of claude.
     launchers = lib.mkOption {
       type = lib.types.attrsOf lib.types.package;
-      default = installationLaunchers // lib.optionalAttrs cfg.defaultLauncher { ${exe} = package; };
+      default =
+        installationLaunchers
+        // lib.optionalAttrs cfg.defaultLauncher { ${exe} = wrap exe { ${envVar} = dir; }; };
       readOnly = true;
       internal = true;
       description = "Executables of every installation by name, the regular one included with `defaultLauncher`.";

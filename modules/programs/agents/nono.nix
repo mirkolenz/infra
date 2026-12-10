@@ -153,7 +153,6 @@
           filesystem = {
             allow = harnessPaths installation "write";
             read = harnessPaths installation "read";
-            allow_file = harnessPaths installation "files";
           };
           unsafe_macos_seatbelt_rules = lib.mkIf isDarwin (readOnlyRules installationPaths.${installation});
         }

@@ -279,7 +279,6 @@ in
                         within its state directories, which it would run outside of nono later.
                       '';
                       write = listOption absolutePath "Paths of the harness that it writes, such as its state and login.";
-                      files = listOption absolutePath "Files of the harness that it writes, outside of a directory it may write.";
                     };
                   }
                 );

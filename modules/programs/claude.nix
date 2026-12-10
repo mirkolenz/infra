@@ -206,20 +206,10 @@ in
             # Claude in Chrome, whose extension meets the session on this relay
             "bridge.claudeusercontent.com"
           ];
-          # the managed config of every installation, which claude would otherwise run outside of nono later
-          paths = lib.mkMerge [
-            cfg.sandboxPaths
-            {
-              # `.claude.json` stays writable, since claude rewrites it all the time, so an agent
-              # could still add an MCP server there that runs without nono later.
-              # The other installations keep it in their config directory.
-              default.files = [
-                "${config.home.homeDirectory}/.claude.json"
-                "${config.home.homeDirectory}/.claude.json.lock"
-                "${config.home.homeDirectory}/.claude.lock"
-              ];
-            }
-          ];
+          # The managed config of every installation, which claude would otherwise run outside of nono later.
+          # `.claude.json` stays writable within it, since claude rewrites it all the time,
+          # so an agent could still add an MCP server there that runs without nono later.
+          paths = cfg.sandboxPaths;
         };
         # The project config, which claude would otherwise run outside of nono later,
         # except for the prompts, the subagent memory and the worktrees claude creates.
