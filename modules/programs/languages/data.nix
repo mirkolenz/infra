@@ -29,7 +29,6 @@
               neovim.names = [
                 "xml"
                 "xsd"
-                "xsl"
                 "xslt"
                 "svg"
               ];

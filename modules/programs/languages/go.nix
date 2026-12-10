@@ -21,7 +21,6 @@ in
             files = [ "go.mod" ];
             editors.zed.names = [ "Go Mod" ];
           };
-          gotmpl = gopls;
           gowork = {
             imports = [ gopls ];
             files = [ "go.work" ];

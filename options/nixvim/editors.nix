@@ -30,6 +30,19 @@ let
     filetype: lib.nameValuePair (lib.last (lib.splitString "." filetype))
   ) editors.neovim;
 
+  # Neovim detects no compound filetype such as markdown.mdx, so the files of a language
+  # with one map to it explicitly. It also pulls in the ftplugin of its base filetype.
+  mkDetection =
+    language:
+    let
+      filetype = lib.findFirst (lib.hasInfix ".") null language.editors.neovim.names;
+      to = names: lib.genAttrs names (_: filetype);
+    in
+    lib.optionalAttrs (filetype != null) {
+      extension = to (map (lib.removePrefix ".") language.extensions);
+      filename = to (lib.filter (file: !lib.hasInfix "*" file && !lib.hasInfix "/" file) language.files);
+    };
+
   # Without a formatter, the formatting server formats last.
   mkFiletype =
     language:
@@ -42,6 +55,8 @@ in
   imports = [ ../shared/_editors ];
 
   config = {
+    filetype = lib.mkMerge (lib.mapAttrsToList (_: mkDetection) languages);
+
     lsp.servers = lib.mapAttrs (_: mkServer) active.servers;
 
     plugins.conform-nvim = {
