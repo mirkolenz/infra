@@ -1,17 +1,17 @@
 {
-  "tag_name": "v0.5.10",
+  "tag_name": "v0.5.11",
   "assets": {
     "fresh-editor-aarch64-apple-darwin.tar.xz": {
-      "id": 814587661,
-      "digest": "sha256:d52c1a5b5792d38c4f7ec5c19422717f979671cfe3d5e053805815ed0a2a3141"
+      "id": 857026262,
+      "digest": "sha256:25e98007fdc390850ea9137bf6c2c9065cb961d839a397ff3af404885cb6e594"
     },
     "fresh-editor-aarch64-unknown-linux-musl.tar.xz": {
-      "id": 814587660,
-      "digest": "sha256:2816c5924bad10b4bcd12cb40179f89c843e1cc4aac59067c25b3f761bfe607f"
+      "id": 857026261,
+      "digest": "sha256:e20a9a0da1e39b3f7ad75c6f4ae27066b793f9e038fa07f8be8ef12cbb8fdf36"
     },
     "fresh-editor-x86_64-unknown-linux-musl.tar.xz": {
-      "id": 814587730,
-      "digest": "sha256:82a4afe6f69878d7ee52226db81ad82cc124d92a93c4983b10debc2ae06c9d66"
+      "id": 857026369,
+      "digest": "sha256:e18436003feae6f74a305c2f75dae3b7ec3db14aca7dff3b748427b5a295a9e9"
     }
   }
 }
