@@ -17,13 +17,13 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "scanoss-cc";
-  version = "0.14.0";
+  version = "0.14.1";
 
   src = fetchFromGitHub {
     owner = "scanoss";
     repo = "scanoss.cc";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-z7s6eFGTt8QuFnWvIBLEwZ2MFwMWBN2VlGd40RVScLA=";
+    hash = "sha256-fZNIZxS1QIME31qynxyDxRgH3YrlXLTG1/FjAPNYl4g=";
   };
 
   vendorHash = "sha256-SCdBCK/x8s3Mwiqb/ABhY4CngR7kjho4DcUEAg+kwC0=";
