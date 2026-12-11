@@ -3,9 +3,11 @@
     { lib, config, ... }:
     {
       # jj keeps the config of every repository here instead of within it, out of reach of agents
-      programs.agents.sandbox.paths.read = [ "${config.xdg.configHome}/jj" ];
+      programs.agents.sandbox.paths.read = lib.mkIf config.programs.jujutsu.enable [
+        "${config.xdg.configHome}/jj"
+      ];
       programs.jujutsu = {
-        enable = true;
+        enable = false;
         # https://docs.jj-vcs.dev/latest/config/
         settings = {
           # keep-sorted start block=yes
@@ -105,7 +107,7 @@
         };
       };
       programs.jjui = {
-        enable = lib.mkDefault config.custom.features.extras.enable;
+        enable = lib.mkDefault config.programs.jujutsu.enable;
       };
     };
 }
