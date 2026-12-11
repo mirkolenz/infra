@@ -114,9 +114,32 @@
             sandbox.workspace.read = [ ".pi" ];
           };
         }
-        # a profile on pythia
+        # a profile and a stateless worker for other agents, see the `pythia-task` skill
         (lib.mkIf (agents.providers ? pythia) {
-          programs.agents.harnesses.pi.aliases.pi-qwen = qwenModel;
+          programs.agents = {
+            harnesses.pi.aliases.pi-qwen = qwenModel;
+            sandbox.commands.allow = [ "pythia-task" ];
+          };
+          # `pi` resolves to the launcher, which runs it within nono or directly when inside it already.
+          # Without a session, the project files, or the skills, which include this command.
+          custom.commands.pythia-task.text = /* bash */ ''
+            # @describe Run a self-contained task statelessly with ${qwen.label} on ${pythia.label} through pi
+            # @flag -r --read-only  Only grant the tools that read files
+            # @option -t --thinking[${lib.concatStringsSep "|" qwen.efforts}]  Reasoning effort, ${qwen.effort} by default
+            # @arg task!  Task with all the context it needs
+
+            args=(--print --no-session --offline --no-approve --no-skills --model ${qwenModel})
+
+            if [[ -n ''${argc_read_only-} ]]; then
+              args+=(--tools "read,grep,find,ls")
+            fi
+
+            if [[ -n ''${argc_thinking-} ]]; then
+              args+=(--thinking "$argc_thinking")
+            fi
+
+            exec pi "''${args[@]}" -- "$argc_task"
+          '';
         })
       ]
     );
