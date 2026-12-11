@@ -45,14 +45,13 @@
         grpcui
         mqttui
         plantuml
-        # pre-commit
         mu-repo
         cc2538-bsl
         comrak
         mdbook
         treefmt-nix
         llm
-        # janice
+        janice
         touying
         mcp-proxy
         pdfpc
@@ -83,7 +82,6 @@
         glow
         # pdf
         # tdf # used via alias
-        # fancy-cat # fails to build on Darwin
         pdf-cli
         # office
         officecli-bin
