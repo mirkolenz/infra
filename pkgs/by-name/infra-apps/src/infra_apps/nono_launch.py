@@ -2,6 +2,7 @@
 
 The directories of the comma-separated `NONO_ALLOW` are granted by nono and passed
 to the harness through its add-dir flag, as are those the arguments give through it.
+For a harness without one, the launcher takes `--add-dir` itself and grants its directories alone.
 """
 
 import argparse
@@ -11,7 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,7 +35,7 @@ class Config:
         herdr_agent: Label by which herdr identifies the harness on nono.
         sandbox_args: Arguments prepended to those of the harness.
         trailing_args: Arguments appended to those of the harness.
-        add_dir_flag: Flag of the harness adding a workspace directory.
+        add_dir_flag: Flag of the harness adding a workspace directory, null if it has none.
         env_files: Variables set by nono from readable, non-empty source files.
         env_templates: Variables set within nono from templates over the environment nono gives,
             skipped while one they reference is unset.
@@ -72,22 +73,27 @@ def split(value: str) -> list[str]:
     return [entry for entry in value.split(",") if entry]
 
 
-def flag_values(flag: str, args: Iterable[str]) -> Iterator[str]:
-    """The values given through `flag` in `args`, either separate or after `=`.
+def partition_flag(flag: str, args: Iterable[str]) -> tuple[list[str], list[str]]:
+    """The values given through `flag` in `args`, either separate or after `=`, and the other arguments.
 
-    >>> list(flag_values("--add-dir", ["--add-dir", "a", "--add-dir=b", "c"]))
-    ['a', 'b']
+    >>> partition_flag("--add-dir", ["--add-dir", "a", "--add-dir=b", "c"])
+    (['a', 'b'], ['c'])
     """
-    prev = None
+    values: list[str] = []
+    rest: list[str] = []
     prefix = f"{flag}="
+    it = iter(args)
 
-    for arg in args:
-        if prev == flag:
-            yield arg
+    for arg in it:
+        if arg == flag:
+            if (value := next(it, None)) is not None:
+                values.append(value)
         elif arg.startswith(prefix):
-            yield arg.removeprefix(prefix)
+            values.append(arg.removeprefix(prefix))
+        else:
+            rest.append(arg)
 
-        prev = arg
+    return values, rest
 
 
 def ancestors(paths: Iterable[Path]) -> list[str]:
@@ -193,12 +199,14 @@ def launch(config: Config, args: Sequence[str]) -> int:
         os.execv(config.harness, [config.harness, *args])
 
     allowed = split(os.environ.get("NONO_ALLOW", ""))
-    given: list[str] = []
+    flag = config.add_dir_flag or "--add-dir"
+    given, rest = partition_flag(flag, args)
     added: list[str] = []
 
-    if flag := config.add_dir_flag:
-        given = list(flag_values(flag, args))
+    if config.add_dir_flag:
         added = [arg for path in allowed if path not in given for arg in (flag, path)]
+    else:
+        args = rest
 
     # nono sets NONO_CAP_FILE in every sandbox it starts, such as the one this launcher runs itself in.
     if Path(os.environ.get("NONO_CAP_FILE", "")).is_file():

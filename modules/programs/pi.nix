@@ -131,7 +131,7 @@
         };
       home.sessionVariables.PI_SKIP_VERSION_CHECK = "1";
       programs.agents = {
-        # pi has no sandbox of its own and no flag for extra directories
+        # pi has no sandbox of its own and no flag for extra directories, nono grants them alone
         harnesses.pi = {
           launchers.pi = cfg.package;
           # the sessions and the provider logins

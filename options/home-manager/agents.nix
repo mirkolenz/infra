@@ -265,7 +265,11 @@ in
                 type = with types; nullOr str;
                 default = null;
                 example = "--add-dir";
-                description = "Flag of the harness that adds a workspace directory, passed for every `NONO_ALLOW` entry, and whose own directories nono grants as well.";
+                description = ''
+                  Flag of the harness that adds a workspace directory, passed for every `NONO_ALLOW` entry,
+                  and whose own directories nono grants as well. Without one, the launcher takes `--add-dir`
+                  itself and nono grants its directories alone.
+                '';
               };
 
               # Granted like `programs.agents.sandbox.paths`, but within nono alone,
@@ -313,8 +317,8 @@ in
         Agent harnesses, whose launchers are shadowed by commands running them inside `nono run`
         with the profile of their installation, or the one `NONO_PROFILE` names,
         or directly inside nono.
-        The directories of the comma-separated `NONO_ALLOW` are granted by nono and passed
-        to the harness through its `addDirFlag`.
+        The directories of the comma-separated `NONO_ALLOW` and of `--add-dir` are granted by nono
+        and passed to the harness through its `addDirFlag`.
       '';
     };
   };
