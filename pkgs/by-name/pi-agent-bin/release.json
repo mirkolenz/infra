@@ -1,17 +1,17 @@
 {
-  "tag_name": "v1.9.0",
+  "tag_name": "v1.9.1",
   "assets": {
     "pi-darwin-arm64.tar.gz": {
-      "id": 857194988,
-      "digest": "sha256:44f7e12c56ab2e444014dfc1ac5356be074f035d581da2b308514216aa2d38b9"
+      "id": 862390871,
+      "digest": "sha256:583b9dfb0c676e9737961d992ce5b16bf364d3650b7a313fca023d7cf0529339"
     },
     "pi-linux-arm64.tar.gz": {
-      "id": 857194985,
-      "digest": "sha256:e3608e828dacdfaf0e02f5fece102ce71a11659027f2c8c902818684de1e27ad"
+      "id": 862390870,
+      "digest": "sha256:b746a2f2b2f0bb1d6c6219ae370c23b91170b33652423d6f138fce703f00f225"
     },
     "pi-linux-x64.tar.gz": {
-      "id": 857194989,
-      "digest": "sha256:fd0226bf0c1d11de33d7915d61fabc06f06c0549e9a5f2d4d936636a0293e842"
+      "id": 862390869,
+      "digest": "sha256:14ec898a01f6d0b7ab5a7ce4f91727a34f643ad4061bf1da33bdf3b9a0b242a0"
     }
   }
 }
