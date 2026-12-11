@@ -1,6 +1,11 @@
 {
   flake.modules.homeManager.default =
-    { pkgs, config, ... }:
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
     {
       home.packages = with pkgs; [
         gibo
@@ -52,6 +57,15 @@
           ".idea/*"
           ".vscode/*"
           ".zed/*"
+        ];
+        includes = lib.mkIf (!config.programs.jujutsu.enable) [
+          {
+            # let fetch and pull overwrite moved version tags.
+            # set unconditionally, git clone fails with "multiple updates for ref",
+            # the onbranch condition keeps it out of clone.
+            condition = "onbranch:**";
+            contents.remote.origin.fetch = "+refs/tags/v*:refs/tags/v*";
+          }
         ];
         # https://git-scm.com/docs/git-config
         settings = {
@@ -112,11 +126,6 @@
           push = {
             followTags = true;
             autoSetupRemote = true;
-          };
-          remote = {
-            # overwrite version tags
-            # breaks git clone with "multiple updates for ref" errors
-            # origin.fetch = "+refs/tags/v*:refs/tags/v*";
           };
           difftool.prompt = false;
           diff = {
