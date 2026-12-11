@@ -49,114 +49,75 @@
         ) provider.models
       ) agents.providers;
 
-      # pi has no subagents of its own, the example extension spawns a pi process for each agent in `agents/`
-      hasSubagents = agents.providers ? pythia;
       inherit (agents.providers) pythia;
-      subagentModel = "${pythia.name}/${pythia.models."qwen3.8-27b".name}";
-
-      # A subagent of the example extension, as markdown with a frontmatter, where JSON is valid YAML.
-      agentFile = frontmatter: prompt: {
-        text = ''
-          ---
-          ${lib.toJSON frontmatter}
-          ---
-
-          ${prompt}
-        '';
-      };
+      qwen = pythia.models."qwen3.8-27b";
+      qwenModel = "${pythia.name}/${qwen.name}";
     in
-    lib.mkIf agents.enable {
-      programs.pi-coding-agent = {
-        enable = true;
-        package = pkgs.pi-agent-bin;
-        inherit (agents) context;
-        # https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/settings.md
-        settings = {
-          enableInstallTelemetry = false;
-          # the ChatGPT login comes from `/login openai`
-          defaultProvider = "openai";
-          defaultModel = "gpt-6.2-sol";
-          modelThinkingLevels = providerThinkingLevels // {
-            "openai/gpt-6.2-sol" = "high";
+    lib.mkIf agents.enable (
+      lib.mkMerge [
+        {
+          programs.pi-coding-agent = {
+            enable = true;
+            package = pkgs.pi-agent-bin;
+            inherit (agents) context;
+            # https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/settings.md
+            settings = {
+              enableInstallTelemetry = false;
+              # the ChatGPT login comes from `/login openai`
+              defaultProvider = "openai";
+              defaultModel = "gpt-6.2-sol";
+              modelThinkingLevels = providerThinkingLevels // {
+                "openai/gpt-6.2-sol" = "high";
+              };
+            };
+            # Unlike its built-in llama.cpp provider, a plain one needs no login.
+            models.providers = lib.mapAttrs' (
+              _: provider:
+              lib.nameValuePair provider.name {
+                name = provider.label;
+                baseUrl = "${provider.url}/v1";
+                api = "openai-completions";
+                # makes the models available, the servers take no key
+                apiKey = "none";
+                models = map mkModel (lib.attrValues provider.models);
+              }
+            ) agents.providers;
           };
-          extensions = lib.optional hasSubagents "${cfg.package}/libexec/examples/extensions/subagent";
-        };
-        # Unlike its built-in llama.cpp provider, a plain one needs no login.
-        models.providers = lib.mapAttrs' (
-          _: provider:
-          lib.nameValuePair provider.name {
-            name = provider.label;
-            baseUrl = "${provider.url}/v1";
-            api = "openai-completions";
-            # makes the models available, the servers take no key
-            apiKey = "none";
-            models = map mkModel (lib.attrValues provider.models);
-          }
-        ) agents.providers;
-      };
-      # the upstream module has no option for the skills, the subagents, or the version check
-      home.file =
-        lib'.mkAgentSkills ".pi/agent/skills" agents.skills
-        # mirroring the built-in subagents of opencode
-        // lib.optionalAttrs hasSubagents {
-          "${cfg.configDir}/agents/explore.md" =
-            agentFile
-              {
-                name = "explore";
-                description = "Fast read-only exploration of a codebase, returning compressed findings";
-                model = subagentModel;
-                tools = [
-                  "read"
-                  "grep"
-                  "find"
-                  "ls"
-                  "bash"
-                ];
-              }
-              ''
-                You explore a codebase without changing it, using bash only for read-only commands.
-                Return the relevant files, symbols, and findings compactly, since the caller has not seen them.
-              '';
-          "${cfg.configDir}/agents/general.md" =
-            agentFile
-              {
-                name = "general";
-                description = "General-purpose agent for multi-step tasks within an isolated context";
-                model = subagentModel;
-              }
-              ''
-                You complete the delegated task autonomously.
-                Finish with a concise summary of what you did and found, naming every changed file.
-              '';
-        };
-      home.sessionVariables.PI_SKIP_VERSION_CHECK = "1";
-      programs.agents = {
-        # pi has no sandbox of its own and no flag for extra directories, nono grants them alone
-        harnesses.pi = {
-          launchers.pi = cfg.package;
-          # the sessions and the provider logins
-          paths.default.write = [ cfg.configDir ];
-          paths.default.read = [
-            "${cfg.configDir}/AGENTS.md"
-            "${cfg.configDir}/agents"
-            "${cfg.configDir}/models.json"
-            "${cfg.configDir}/settings.json"
-            "${cfg.configDir}/skills"
-          ];
-          domains = [
-            # the model catalog
-            "pi.dev"
-            # the subscription providers that the claude and codex harnesses use as well
-            "api.anthropic.com"
-            "claude.ai"
-            "platform.claude.com"
-            "api.openai.com"
-            "auth.openai.com"
-            "chatgpt.com"
-          ];
-        };
-        # The project settings and resources load only after the project is trusted.
-        sandbox.workspace.read = [ ".pi" ];
-      };
-    };
+          # the upstream module has no option for the skills or the version check
+          home.file = lib'.mkAgentSkills ".pi/agent/skills" agents.skills;
+          home.sessionVariables.PI_SKIP_VERSION_CHECK = "1";
+          programs.agents = {
+            # pi has no sandbox of its own and no flag for extra directories, nono grants them alone
+            harnesses.pi = {
+              launchers.pi = cfg.package;
+              # the sessions and the provider logins
+              paths.default.write = [ cfg.configDir ];
+              paths.default.read = [
+                "${cfg.configDir}/AGENTS.md"
+                "${cfg.configDir}/models.json"
+                "${cfg.configDir}/settings.json"
+                "${cfg.configDir}/skills"
+              ];
+              domains = [
+                # the model catalog
+                "pi.dev"
+                # the subscription providers that the claude and codex harnesses use as well
+                "api.anthropic.com"
+                "claude.ai"
+                "platform.claude.com"
+                "api.openai.com"
+                "auth.openai.com"
+                "chatgpt.com"
+              ];
+            };
+            # The project settings and resources load only after the project is trusted.
+            sandbox.workspace.read = [ ".pi" ];
+          };
+        }
+        # a profile on pythia
+        (lib.mkIf (agents.providers ? pythia) {
+          programs.agents.harnesses.pi.aliases.pi-qwen = qwenModel;
+        })
+      ]
+    );
 }

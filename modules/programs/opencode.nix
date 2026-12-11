@@ -13,7 +13,6 @@
       agents = config.programs.agents;
       inherit (agents) sandbox;
       inherit (agents.providers) pythia;
-      pythiaQwen = "${pythia.name}/${pythia.models."qwen3.8-27b".name}";
 
       # Each of `paths` followed by its content, since resources match the whole path.
       # `*` also matches `/`.
@@ -45,15 +44,6 @@
           update = "disable";
           # `provider/model#variant`, the ChatGPT login comes from `/connect`
           model = "openai/gpt-6.2-sol#high";
-          # https://opencode.ai/v2/docs/agents#built-ins
-          # There is no global subagent model, every other agent inherits the model of its session.
-          # `compaction` stays with the session, since its context may exceed the one of the subagents.
-          agents = lib.optionalAttrs (agents.providers ? pythia) {
-            explore.model = pythiaQwen;
-            general.model = pythiaQwen;
-            summary.model = "${pythiaQwen}#low";
-            title.model = "${pythiaQwen}#low";
-          };
           providers = lib.mapAttrs' (
             _: provider:
             lib.nameValuePair provider.name {
@@ -96,6 +86,9 @@
       programs.agents = {
         harnesses.opencode = {
           launchers.opencode = config.programs.opencode.package;
+          aliases = lib.optionalAttrs (agents.providers ? pythia) {
+            opencode-qwen = "${pythia.name}/${pythia.models."qwen3.8-27b".name}";
+          };
           # A private server runs inside nono, the background service would not.
           # Subcommands take the flag only after their name, `mcp`, `serve` and `service` not at all.
           trailingSandboxArgs = [ "--standalone" ];
