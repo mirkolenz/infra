@@ -16,6 +16,8 @@ let
       mkDerivation,
       base,
       text,
+      hspec,
+      QuickCheck,
     }:
     mkDerivation {
       pname = "blessings";
@@ -31,7 +33,11 @@ let
         base
         text
       ];
-      doCheck = false;
+      testHaskellDepends = [
+        base
+        hspec
+        QuickCheck
+      ];
 
       homepage = "https://cgit.krebsco.de/blessings";
       description = "Terminal formatting for Haskell";
