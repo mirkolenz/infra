@@ -35,7 +35,38 @@ in
         setFlakeRegistry = false;
         setNixPath = false;
       };
-      custom.commands = {
+    };
+
+  flake.modules.darwin.base =
+    { config, pkgs, ... }:
+    {
+      # https://github.com/DeterminateSystems/determinate/blob/main/modules/nix-darwin/default.nix
+      # https://docs.determinate.systems/determinate-nix#determinate-nixd-configuration
+      determinateNix.determinateNixd.garbageCollector.strategy = "automatic";
+      environment.etc."nix/nix.custom.conf".text = secretsInclude config.services.onepassword-secrets;
+      # determinate-nixd never deletes profile generations and forces `nix.enable` off,
+      # which nix-darwin's `nix.gc` asserts on, so this mirrors its daemon at the nixos schedule.
+      launchd.daemons.nix-gc = {
+        command = "${pkgs.determinate-nix}/bin/nix-collect-garbage --delete-older-than ${gcAge}";
+        serviceConfig = lib'.launchd.schedule [
+          {
+            Hour = 3;
+            Minute = 15;
+          }
+        ];
+      };
+    };
+
+  flake.modules.homeManager.linux =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      # Only nixos has a system profile to compare the booted one against.
+      custom.commands = lib.mkIf (!config.targets.genericLinux.enable) {
         # https://github.com/NixOS/nixpkgs/blob/nixos-26.05/nixos/modules/tasks/auto-upgrade.nix#L268
         needs-reboot.text = /* bash */ ''
           # @describe Check whether the built system has a different kernel than the booted one
@@ -56,28 +87,8 @@ in
           # @arg command!  Subcommand of nix profile
           # @arg nix-args~ Further arguments of nix profile
 
-          exec ${lib.getExe config.nix.package} profile "$argc_command" --profile /nix/var/nix/profiles/system "''${argc_nix_args[@]}"
+          exec ${lib.getExe pkgs.determinate-nix} profile "$argc_command" --profile /nix/var/nix/profiles/system "''${argc_nix_args[@]}"
         '';
-      };
-    };
-
-  flake.modules.darwin.base =
-    { config, pkgs, ... }:
-    {
-      # https://github.com/DeterminateSystems/determinate/blob/main/modules/nix-darwin/default.nix
-      # https://docs.determinate.systems/determinate-nix#determinate-nixd-configuration
-      determinateNix.determinateNixd.garbageCollector.strategy = "automatic";
-      environment.etc."nix/nix.custom.conf".text = secretsInclude config.services.onepassword-secrets;
-      # determinate-nixd never deletes profile generations and forces `nix.enable` off,
-      # which nix-darwin's `nix.gc` asserts on, so this mirrors its daemon at the nixos schedule.
-      launchd.daemons.nix-gc = {
-        command = "${pkgs.determinate-nix}/bin/nix-collect-garbage --delete-older-than ${gcAge}";
-        serviceConfig = lib'.launchd.schedule [
-          {
-            Hour = 3;
-            Minute = 15;
-          }
-        ];
       };
     };
 
