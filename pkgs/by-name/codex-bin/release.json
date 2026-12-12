@@ -1,17 +1,17 @@
 {
-  "tag_name": "rust-v0.177.1",
+  "tag_name": "rust-v0.177.3",
   "assets": {
     "codex-package-aarch64-apple-darwin.tar.gz": {
-      "id": 863933627,
-      "digest": "sha256:1a293515c27c7208504829f27ccdbdff2d67061c4d9af88f848455e9d3648d02"
+      "id": 867707702,
+      "digest": "sha256:5cd7fc4752b7f9043fcbbf006ebe3bc733c7171ee5cdbf116fd43df1949b9736"
     },
     "codex-package-aarch64-unknown-linux-musl.tar.gz": {
-      "id": 863936796,
-      "digest": "sha256:0524f51c4a8a70af7d34b233fe637fb766283b6aa9803f73d4d9bbf0d8cde305"
+      "id": 867711032,
+      "digest": "sha256:a2cc80cb84f729216d0c52304acb358cde6f0899b15306bbc81e995ecee55002"
     },
     "codex-package-x86_64-unknown-linux-musl.tar.gz": {
-      "id": 863942944,
-      "digest": "sha256:adddda54e486a41e38b700771d4bb0da1a1d51cc77a2b57dbd0ebfb08f06abf3"
+      "id": 867717645,
+      "digest": "sha256:385ad23ba6e5c83fecd3dba8e01f03b1aa3f86d183e0828a0e7af8699f0db850"
     }
   }
 }
