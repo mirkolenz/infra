@@ -7,13 +7,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "mole";
-  version = "1.76.0";
+  version = "1.77.0";
 
   src = fetchFromGitHub {
     owner = "tw93";
     repo = "Mole";
     tag = "V${finalAttrs.version}";
-    hash = "sha256-OPfg36qdpInyiFhu73r6furdk24M0hkWIbpuZLKBJdE=";
+    hash = "sha256-aTONxbKVSYCUk75lhWvmLhEXvCnCEtbw6ExGZRb5aY4=";
   };
 
   nativeBuildInputs = [ makeBinaryWrapper ];

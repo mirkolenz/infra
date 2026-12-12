@@ -1,17 +1,17 @@
 {
-  "tag_name": "0.13.14",
+  "tag_name": "0.13.15",
   "assets": {
     "uv-aarch64-apple-darwin.tar.gz": {
-      "id": 860951007,
-      "digest": "sha256:698daab0890891db80485b6f400c1952b322c651f0a2a0213ce933da91e6a368"
+      "id": 869648064,
+      "digest": "sha256:fd5de59c5e2bb987ee79ecfc4176973a0ad0befa8a8833e2dbf09a17678a6c21"
     },
     "uv-aarch64-unknown-linux-musl.tar.gz": {
-      "id": 860951071,
-      "digest": "sha256:1ab3f15aa9ab8bb856dc183edd2348e4e0f6ec26733d89e3ebd1de4f4611c66f"
+      "id": 869648154,
+      "digest": "sha256:eab6756903bfbaf27015064efa62cf673666824af90cae099f5ba309005fd133"
     },
     "uv-x86_64-unknown-linux-musl.tar.gz": {
-      "id": 860951594,
-      "digest": "sha256:9d643b9d7195db774996f9d1eaf6a3ca9e0a48dded21572014cc0b24ef551c26"
+      "id": 869648617,
+      "digest": "sha256:9312d81a64fc84137f4dadcd7159dbe5d646abb5d1d409a7f3c5a3ba2f6eed3b"
     }
   }
 }
