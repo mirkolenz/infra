@@ -14,7 +14,7 @@
       # the models of the ChatGPT plans
       aliases = {
         sol = "gpt-6.2-sol";
-        astra = "gpt-6.2-astra";
+        astra = "gpt-6.3-astra";
         terra = "gpt-6.1-terra";
         luna = "gpt-6-luna";
       };
@@ -40,11 +40,11 @@
         # https://developers.openai.com/codex/config-reference
         # https://developers.openai.com/codex/config-schema.json
         settings = {
-          model = "gpt-6.2-sol";
+          model = aliases.astra;
           model_reasoning_effort = "high";
           model_verbosity = "low";
           agents = {
-            default_subagent_model = "gpt-6.1-terra";
+            default_subagent_model = aliases.sol;
             default_subagent_reasoning_effort = "high";
           };
           # counterpart to Claude's `allowUnsandboxedCommands = false`
