@@ -31,6 +31,7 @@
         tsgolint
         shadcn
         mcp-inspector
+        cf
       ];
       custom.bump.npm = {
         lockfile = "package-lock.json";
