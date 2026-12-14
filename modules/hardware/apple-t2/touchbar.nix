@@ -30,6 +30,8 @@
       options.custom.apple-t2.touchbar = {
         enable = lib.mkEnableOption "the Apple T2 Touch Bar daemon for {option}`custom.apple-t2.user`";
 
+        dfr-creator.enable = lib.mkEnableOption "T2 DFR Creator, which makes the SVG icons of the personal keys";
+
         settings = lib.mkOption {
           inherit (settingsFormat) type;
           default = { };
@@ -49,7 +51,10 @@
         ];
 
         # The CLI inspects and resets the learned timeouts.
-        environment.systemPackages = [ package ];
+        environment.systemPackages = [
+          package
+        ]
+        ++ lib.optional cfg.dfr-creator.enable pkgs.kait2en.dfr-creator;
         environment.etc."kait2en/touchbar.toml" = lib.mkIf (cfg.settings != { }) {
           source = settingsFormat.generate "touchbar.toml" cfg.settings;
         };

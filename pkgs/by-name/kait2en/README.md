@@ -18,6 +18,7 @@ Mutter selects its primary GPU from the connected panel each boot, since firmwar
 The packages install upstream's systemd units, patched with `--replace-fail`, and the modules load them through `systemd.packages` and set `wantedBy`, since NixOS ignores `[Install]`.
 The Touch Bar renderer reads Adwaita, Inter, Cantarell and the Noto fallbacks directly from their Nix store paths.
 `custom.apple-t2.power-indicator.enable` installs T2 Power Indicator, which users enable through the Extensions app independently of KaiT2en Vornehm.
+`custom.apple-t2.touchbar.dfr-creator.enable` installs T2 DFR Creator, whose restart button restarts the user's panel unit, since the daemon runs as a system unit here.
 Upstream relies on Fedora's firewalld zones, which allow any high port and open `nm-shared` to the hotspot, so `kait2en.airshare` listens for Quick Share on the fixed port 8771 instead of a random one, and its module opens that port and AirDrop's on `awdl0`.
 It trusts the one-off hotspot interface `t2qs0` as a whole, which needs DHCP, DNS and another random port, and which only the phone handed its random WPA key over Bluetooth can join.
 
