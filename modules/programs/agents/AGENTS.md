@@ -12,11 +12,7 @@
 - Always fix pre-existing errors and issues in the code and do not triage whether they were introduced by you.
 - Never use en-dashes, em-dashes, semicolons, or other special characters when generating text, instead use commas and periods to separate clauses and sentences.
 - Never create, update, or delete an AGENTS.md file, they are maintained solely by humans.
-
-## Shell
-
 - Never add prefixes such as `uvx` or `npx` to commands in backticks in these instructions, use them verbatim.
-- I use `fish` as my login shell, not `bash` or `zsh`, make sure to use the correct syntax when running shell commands.
 
 ## System
 
