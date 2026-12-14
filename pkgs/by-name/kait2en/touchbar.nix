@@ -18,15 +18,15 @@
   wireplumber,
 }:
 kait2en.mkService {
-  version = "0.1.16-unstable-2026-11-29";
+  version = "0.1.16-unstable-2026-12-08";
 
   src = kait2en.fetchSource {
-    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
-    hash = "sha256-pXXEW/uDH/DUg7L6Od8zUbnnV5++LYRHD35Df3Wmgfc=";
+    rev = "1a4aa1c14ac179f43d55f5c8bbe926db051066f5";
+    hash = "sha256-cUNVeBOYe1byHrSnBt+usoSGe+Iv156pjtxh5OVAuNg=";
     root = "apps/t2-touchbar";
   };
 
-  cargoHash = "sha256-kAg9NTjw2RIV5lUPu43YyJ3bB8Rp+DNYCgOfUu9IH80=";
+  cargoHash = "sha256-75sxwngjWWDfo/JpHNSbzUUFntb59U36FjwjS5maDQk=";
 
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [
