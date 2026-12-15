@@ -50,6 +50,10 @@
           # plus-emph-style = ''syntax "#004680"'';
         };
       };
+      # The zebra-dark feature lives in a theme file that the package does not install.
+      programs.git.includes = lib.mkIf config.programs.delta.enable [
+        { path = "${config.programs.delta.package.src}/themes.gitconfig"; }
+      ];
       # Both open in narrow terminals such as herdr on a phone, unlike lazygit.
       programs.diffnav = {
         enable = lib.mkDefault extras;
