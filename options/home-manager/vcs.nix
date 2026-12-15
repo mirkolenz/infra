@@ -19,7 +19,7 @@ let
       type = "extDiff";
     };
   };
-  enabled = lib.filterAttrs (name: _: config.programs.${name}.enable) renderers;
+  enabled = lib.filter (name: config.programs.${name}.enable) (lib.attrNames renderers);
 in
 {
   options.custom.vcs = {
@@ -53,9 +53,8 @@ in
     };
 
     # the first entry is the default, cycle through the other enabled ones with |
-    programs.lazygit.settings.git.diffRenderers = [
-      enabled.${cfg.pager}
-    ]
-    ++ lib.attrValues (removeAttrs enabled [ cfg.pager ]);
+    programs.lazygit.settings.git.diffRenderers = map (name: renderers.${name} // { inherit name; }) (
+      [ cfg.pager ] ++ lib.remove cfg.pager enabled
+    );
   };
 }
