@@ -11,7 +11,6 @@ let
   # fixed for every known user, so that its paths keep their owner while its service is disabled
   ids = {
     llamacpp = 551;
-    omlx = 554;
   };
   owned = user: [ user.home ] ++ user.dirs ++ lib.optional (user.log != null) user.log;
 in
