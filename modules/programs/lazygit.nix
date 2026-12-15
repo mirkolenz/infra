@@ -38,10 +38,12 @@
             nerdFontsVersion = "3";
             portraitModeAutoMaxWidth = 80;
             portraitModeAutoMinHeight = 20;
+            showBottomLine = false;
             showCommandLog = false;
             showFileTree = true;
             showNumstatInFilesView = true;
             showRandomTip = false;
+            showRootItemInFileTree = false;
             shrinkSidePanelsToContent = true;
             # Tabs instead of separate panels leave enough height in portrait mode, status is hidden.
             sidePanels = [
