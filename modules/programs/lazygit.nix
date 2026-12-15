@@ -32,7 +32,6 @@
             }
           ];
           gui = {
-            expandedSidePanelWeight = 2;
             expandFocusedSidePanel = true;
             filterMode = "fuzzy";
             mainPanelSplitMode = "horizontal";
@@ -43,7 +42,6 @@
             showFileTree = true;
             showNumstatInFilesView = true;
             showRandomTip = false;
-            sidePanelWidth = 0.25;
             skipAmendWarning = true;
             skipDiscardChangeWarning = false;
             skipNoStagedFilesWarning = true;
@@ -56,10 +54,7 @@
             autoRefresh = true;
             commit.autoWrapCommitMessage = false;
             parseEmoji = true;
-            log = {
-              order = "default";
-              showGraph = "never";
-            };
+            log.showGraph = "never";
           };
           os = {
             editPreset = "zed";
