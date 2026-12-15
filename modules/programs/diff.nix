@@ -36,10 +36,12 @@
           dark = true;
           features = "zebra-dark";
           hyperlinks = true;
-          line-numbers = false;
+          line-numbers = true;
           keep-plus-minus-markers = true;
           navigate = true;
           syntax-theme = "Monokai Extended";
+          tabs = 2;
+          wrap-max-lines = 4;
           # Red-green deficiency friendly palette: blue additions, orange deletions.
           # Overrides zebra-dark's red/green plus/minus styles (the main section
           # always wins over feature-provided options); zebra-dark's moved-line
