@@ -42,6 +42,25 @@
             showFileTree = true;
             showNumstatInFilesView = true;
             showRandomTip = false;
+            shrinkSidePanelsToContent = true;
+            # Tabs instead of separate panels leave enough height in portrait mode, status is hidden.
+            sidePanels = [
+              [
+                "files"
+                "worktrees"
+                "submodules"
+              ]
+              [
+                "branches"
+                "remotes"
+                "tags"
+              ]
+              [
+                "commits"
+                "reflog"
+                "stash"
+              ]
+            ];
             skipAmendWarning = true;
             skipDiscardChangeWarning = false;
             skipNoStagedFilesWarning = true;
