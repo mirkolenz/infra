@@ -21,6 +21,11 @@
 
       systemd.enableStrictShellChecks = true;
 
+      # On older kernels the unit skips itself and is restarted in an endless loop that blocks the boot,
+      # systemd then falls back to one `systemd-coredump@.service` per crash.
+      # https://github.com/systemd/systemd/issues/43963
+      systemd.services.systemd-coredumpd.enable = lib.versionAtLeast config.boot.kernelPackages.kernel.version "6.19";
+
       documentation = {
         nixos.enable = false;
         # this is slow
