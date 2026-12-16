@@ -3,6 +3,14 @@ let
   # CI skips the overrides whose builds exceed the time or memory of its runners,
   # so the hosts build them until they can go.
   inherit (prev.lib) dontDistribute;
+
+  # mago pins its own toolchain, so take the rustc it was built with instead of the default one.
+  magoRustc =
+    (prev.lib.findSingle (input: prev.lib.getName input == "rustc")
+      (throw "mago has no rustc among its build inputs")
+      (throw "mago has several rustc among its build inputs")
+      prev.mago.nativeBuildInputs
+    ).unwrapped;
 in
 {
   # mago links with an rpath into the rustlib of rustc, which pulls its gigabyte into every
@@ -13,17 +21,18 @@ in
       {
         inherit (prev.mago) pname version meta;
         nativeBuildInputs = [ final.removeReferencesTo ];
-        disallowedReferences = [ final.rustc.unwrapped ];
+        disallowedReferences = [ magoRustc ];
       }
       ''
         cp -R ${prev.mago} $out
         chmod -R u+w $out
-        remove-references-to -t ${final.rustc.unwrapped} $out/bin/mago
+        remove-references-to -t ${magoRustc} $out/bin/mago
       '';
 
   # nixpkgs pins nilaway from 2025-03, whose vendored golang.org/x/tools panics
   # with `unexpected expr: *ast.KeyValueExpr` while building the SSA of Go 1.27 code on linux.
   # The integration tests of the root package exceed the time and memory of the CI runners.
+  # https://github.com/NixOS/nixpkgs/pull/602321
   nilaway = prev.nilaway.overrideAttrs {
     doCheck = false;
     version = "0-unstable-2026-09-18";
@@ -71,7 +80,7 @@ in
   # libxml2 2.9 through system frameworks, its libxml2 calls bind there instead of to libxml2 2.15.
   # The void xmlSchemaInitTypes of 2.9 then returns garbage, failing XML validation at random.
   # Two-level binding fixes that, but breaks the test mocks, which need flat lookups.
-  # No upstream report yet.
+  # Closed without a merge: https://github.com/NixOS/nixpkgs/pull/602011
   libvirt = prev.libvirt.overrideAttrs (prevAttrs: {
     postPatch = prevAttrs.postPatch + ''
       substituteInPlace meson.build --replace-fail "'-Wl,-flat_namespace'" "[]"
