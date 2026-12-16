@@ -42,8 +42,12 @@ in
 
     systemd.services."notify@" = {
       description = "Push notification about %i";
-      wants = [ "network-online.target" ];
-      after = [ "network-online.target" ];
+      # Only ordered, since requiring `sysinit.target` would start the failed units of the early boot again,
+      # whose failures would trigger this unit in an endless loop.
+      # The retries below cover a network that is not online yet.
+      after = [ "basic.target" ];
+      before = [ "shutdown.target" ];
+      conflicts = [ "shutdown.target" ];
       path = [
         config.systemd.package
         pkgs.jq
@@ -74,7 +78,10 @@ in
       '';
       # A failed instance would keep the failed unit loaded through `OnFailure=`,
       # which blocks a transient unit of the same name, such as of nixos-rebuild.
-      unitConfig.CollectMode = "inactive-or-failed";
+      unitConfig = {
+        CollectMode = "inactive-or-failed";
+        DefaultDependencies = false;
+      };
       serviceConfig = {
         Type = "oneshot";
         # An unreachable server, such as outside of the LAN and the tailnet, only skips the notification.
