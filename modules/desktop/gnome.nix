@@ -52,9 +52,11 @@
         primary-color = "#000000";
       };
 
-      liquidGlass = {
+      # Unlike the Liquid Glass preset, it keeps text readable above windows, stands out
+      # from the black wallpaper, and draws no bright lines along the edges.
+      frosted = {
         blur = true;
-        pipeline = "pipeline_liquid_glass";
+        pipeline = "pipeline_classic_dark_background";
       };
 
       # GNOME stores command shortcuts at indexed custom-keybinding subpaths that
@@ -207,15 +209,14 @@
           # covers this indicator, whose menu only opens the extension settings.
           "org/gnome/shell/extensions/vicinae".show-status-indicator = false;
 
-          # Glass only on small surfaces that show up briefly above other content.
-          # Elsewhere it would blur the solid black wallpaper at the cost of weak GPUs,
-          # and its glare would draw bright lines along the edges of the screen.
-          "org/gnome/shell/extensions/blur-my-shell/appfolder" = liquidGlass;
-          "org/gnome/shell/extensions/blur-my-shell/dash-to-dock" = liquidGlass // {
+          # Blur only on small surfaces that show up briefly above other content.
+          # Elsewhere it would blur the solid black wallpaper at the cost of weak GPUs.
+          "org/gnome/shell/extensions/blur-my-shell/appfolder" = frosted;
+          "org/gnome/shell/extensions/blur-my-shell/dash-to-dock" = frosted // {
             # A static blur would only include the wallpaper, not the windows.
             static-blur = false;
           };
-          "org/gnome/shell/extensions/blur-my-shell/popup" = liquidGlass // {
+          "org/gnome/shell/extensions/blur-my-shell/popup" = frosted // {
             blur-behind-dialogs = false;
             blur-keyboard = false;
           };
