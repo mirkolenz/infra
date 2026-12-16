@@ -19,8 +19,19 @@
         grub.configurationLimit = lib.mkDefault 10;
         systemd-boot.configurationLimit = lib.mkDefault 10;
         systemd-boot.editor = false;
-        systemd-boot.bootCounting.enable = lib.mkDefault true;
+        systemd-boot.bootCounting = {
+          enable = lib.mkDefault true;
+          # A single power loss during the first boot must not discard a good generation.
+          tries = lib.mkDefault 2;
+        };
         efi.canTouchEfiVariables = true;
+      };
+
+      # Only a generation still on trial pulls in this target, so a good one never reboots on its own.
+      # A hung boot would otherwise wait for a power cycle instead of using up its tries.
+      systemd.targets.boot-complete.unitConfig = lib.mkIf config.custom.features.unattended.enable {
+        JobTimeoutSec = "5min";
+        JobTimeoutAction = "reboot-force";
       };
 
       boot.lanzaboote = {
