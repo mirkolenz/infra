@@ -154,6 +154,9 @@
             "nono"
             "-c"
             ''default_permissions=":danger-full-access"''
+            # nono filters the domains, and on Linux denies the ephemeral ports this proxy binds
+            "--disable"
+            "network_proxy"
             # describes the sandbox of codex, which nono replaces
             "-c"
             "include_permissions_instructions=false"
