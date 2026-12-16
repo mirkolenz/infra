@@ -95,7 +95,6 @@
               dash-to-dock
               desktop-icons-ng-ding
               just-perfection
-              rounded-window-corners-reborn
               tiling-assistant
               vicinae
             ]
