@@ -123,9 +123,13 @@ in
           };
           extraKnownMarketplaces = lib.mapAttrs (_name: source: { inherit source; }) knownMarketplaces;
           enabledPlugins = {
-            # a chart tool and a skill for building mods, both offered in every session
+            # a chart tool, a skill for building mods, and a search of the Claude API docs,
+            # all offered in every session
+            "claude-platform@builtin" = false;
             "cc-plugin-easel@builtin" = false;
             "cc-plugin-plugin-authoring@builtin" = false;
+            # sends the analytics events that plugins log
+            "cc-plugin-telemetry@builtin" = false;
           };
           env = sandbox.environment.set // {
             CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES = true;
