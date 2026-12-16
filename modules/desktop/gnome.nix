@@ -208,22 +208,23 @@
           # covers this indicator, whose menu only opens the extension settings.
           "org/gnome/shell/extensions/vicinae".show-status-indicator = false;
 
-          "org/gnome/shell/extensions/blur-my-shell/overview" = liquidGlass;
+          # Glass only on small surfaces that show up briefly above other content.
+          # Elsewhere it would blur the solid black wallpaper at the cost of weak GPUs,
+          # and its glare would draw bright lines along the edges of the screen.
           "org/gnome/shell/extensions/blur-my-shell/appfolder" = liquidGlass;
-          # Dynamic blur includes windows instead of only the solid black wallpaper.
-          "org/gnome/shell/extensions/blur-my-shell/panel" = liquidGlass // {
-            static-blur = false;
-            unblur-in-overview = false;
-          };
           "org/gnome/shell/extensions/blur-my-shell/dash-to-dock" = liquidGlass // {
+            # A static blur would only include the wallpaper, not the windows.
             static-blur = false;
+          };
+          "org/gnome/shell/extensions/blur-my-shell/popup" = liquidGlass // {
+            blur-behind-dialogs = false;
+            blur-keyboard = false;
           };
           "org/gnome/shell/extensions/blur-my-shell/applications".blur = false;
-          "org/gnome/shell/extensions/blur-my-shell/screenshot" = liquidGlass;
-          "org/gnome/shell/extensions/blur-my-shell/lockscreen" = liquidGlass;
-          "org/gnome/shell/extensions/blur-my-shell/window-list" = liquidGlass;
-          "org/gnome/shell/extensions/blur-my-shell/coverflow-alt-tab" = liquidGlass;
-          "org/gnome/shell/extensions/blur-my-shell/popup" = liquidGlass;
+          "org/gnome/shell/extensions/blur-my-shell/lockscreen".blur = false;
+          "org/gnome/shell/extensions/blur-my-shell/overview".blur = false;
+          "org/gnome/shell/extensions/blur-my-shell/panel".blur = false;
+          "org/gnome/shell/extensions/blur-my-shell/screenshot".blur = false;
 
           # Only the files in ~/Desktop as with the macOS CreateDesktop, without the
           # home folder and trash that macOS never shows there, and without drives
