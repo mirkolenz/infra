@@ -1,17 +1,17 @@
 {
-  "tag_name": "v0.83.0",
+  "tag_name": "v0.84.0",
   "assets": {
-    "nono-v0.83.0-aarch64-apple-darwin.tar.gz": {
-      "id": 827215110,
-      "digest": "sha256:7a9f09e9384fa8cbb3cf557d3d085791f97e6e83271fc71f92361b16bf50075a"
+    "nono-v0.84.0-aarch64-apple-darwin.tar.gz": {
+      "id": 890448826,
+      "digest": "sha256:7979b3eeb3d3c13338e55ddeb05a2a9208cd637567c4bc16be28c377cdc5527a"
     },
-    "nono-v0.83.0-aarch64-unknown-linux-gnu.tar.gz": {
-      "id": 827215111,
-      "digest": "sha256:32916356a4c3a4d73a0ebe49586fddab0e8bd9d09652add359785ea02da5bed2"
+    "nono-v0.84.0-aarch64-unknown-linux-gnu.tar.gz": {
+      "id": 890448830,
+      "digest": "sha256:537361bf7d6d442e393f7879c7dd0867a451141a0f7523857c5da068fe7a5d11"
     },
-    "nono-v0.83.0-x86_64-unknown-linux-gnu.tar.gz": {
-      "id": 827215128,
-      "digest": "sha256:e3e659589a8cfc7676d228c7e0657288f86c8cee83dce3947c7debeccce45aab"
+    "nono-v0.84.0-x86_64-unknown-linux-gnu.tar.gz": {
+      "id": 890448823,
+      "digest": "sha256:2d113ca50d83caf8c8ce3e04a7cc563c5a7e27056f591eaf44dc0d555baf7b85"
     }
   }
 }
