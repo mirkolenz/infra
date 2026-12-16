@@ -2,9 +2,17 @@
 { inputs, ... }:
 {
   configurations.nixos.raspi.module =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       imports = [ "${inputs.nixos-hardware}/raspberry-pi/4" ];
+
+      # U-Boot provides the EFI, unlike with extlinux, a generation that fails to boot falls back.
+      boot.loader = {
+        generic-extlinux-compatible.enable = false;
+        systemd-boot.enable = true;
+        # U-Boot cannot store variables at runtime, so it starts the default path of the ESP.
+        efi.canTouchEfiVariables = lib.mkForce false;
+      };
 
       # The mainline kernel comes from the binary cache, unlike the vendor one of nixos-hardware.
       boot.kernelPackages = pkgs.linuxPackages;
@@ -18,7 +26,7 @@
       # Rewrites boot code, U-Boot and config.txt on every switch.
       hardware.raspberry-pi.firmware = {
         enable = true;
-        # firmware, U-Boot and extlinux share one FAT partition, see disk.nix
+        # firmware, U-Boot and systemd-boot share one FAT partition, see disk.nix
         path = "/boot";
         uboot.enable = true;
       };
@@ -29,10 +37,10 @@
       # https://www.raspberrypi.com/documentation/computers/config_txt.html#overclocking
       hardware.raspberry-pi.configtxt.settings.pi4.arm_freq = 2000;
 
-      # U-Boot hands the kernel the mainline device tree of the generation,
+      # systemd-boot hands the kernel the mainline device tree of the generation,
       # as vc4 fails on the vendor one that the firmware would pass on.
-      boot.loader.generic-extlinux-compatible.useGenerationDeviceTree = true;
       hardware.deviceTree = {
+        name = "broadcom/bcm2711-rpi-4-b.dtb";
         filter = "bcm2711-rpi-4-b.dtb";
         overlays = [
           {

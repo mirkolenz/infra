@@ -345,7 +345,7 @@ sudo caligula burn --hash skip --compression auto result/iso/*.iso
 ### Raspberry Pi
 
 The SD card image holds the final `raspi` system, which then updates itself like every other host.
-Building it runs a VM, so the builder needs `/dev/kvm`.
+Building it runs a VM, which takes about 15 minutes on a builder without `/dev/kvm`.
 The root partition grows to the size of the card on first boot.
 
 ```shell

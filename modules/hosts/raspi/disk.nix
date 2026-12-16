@@ -11,10 +11,10 @@
           type = "gpt";
           partitions = {
             # The firmware loads itself, U-Boot and config.txt from the first FAT partition,
-            # U-Boot then reads extlinux.conf and the kernels from the same one.
+            # U-Boot then starts systemd-boot from the same one, which only accepts an ESP.
             firmware = {
               size = "1G";
-              type = "0700";
+              type = "EF00";
               content = {
                 type = "filesystem";
                 format = "vfat";
