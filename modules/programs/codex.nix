@@ -90,8 +90,6 @@
           };
           # the system skills codex ships, such as imagegen and skill-installer
           skills.bundled.enabled = false;
-          # every installed plugin, such as sites, pages, or the office documents, since each adds its skills to every session
-          plugins._default.enabled = false;
           features = {
             # the domain rules above need it to apply
             network_proxy = true;
@@ -99,6 +97,12 @@
             # the ChatGPT connectors, as `disableClaudeAiConnectors` does for claude
             apps = false;
             browser_use = false;
+            # such as sites, pages, or the office documents, since each adds its skills to every session
+            plugins = false;
+            # offers to install the MCP servers a skill asks for
+            skill_mcp_dependency_install = false;
+            # the switch to run a conversation on Codex Cloud
+            tui_multi_backend = false;
           };
           tui = {
             vim_mode_default = true;
