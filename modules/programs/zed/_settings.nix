@@ -81,6 +81,8 @@ in
   ];
   excerpt_context_lines = 5;
   expand_excerpt_lines = 5;
+  # Every npm package comes from Nix, so Zed never downloads or updates one on its own.
+  experimental.permissions.management = "never";
   extend_comment_on_newline = false;
   file_types = {
     Jinja2 = [
