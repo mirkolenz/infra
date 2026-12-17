@@ -175,7 +175,7 @@
       };
     };
     vicinae = {
-      url = "github:vicinaehq/vicinae/v0.31.1";
+      url = "github:vicinaehq/vicinae/v0.31.2";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
