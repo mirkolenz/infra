@@ -1,17 +1,17 @@
 {
-  "version": "2.5.1",
+  "version": "2.6.0",
   "platforms": {
     "linux-arm64": {
-      "url": "https://opencode.ai/files/bin/2.5.1/opencode-linux-arm64.tar.gz",
-      "sha256": "6afc1b953127381518082622e338aec53d4f11f4840d99c3123e3b8845f23372"
+      "url": "https://opencode.ai/files/bin/2.6.0/opencode-linux-arm64.tar.gz",
+      "sha256": "0a0429ab94b2a9ad398f1ebfbf55fc764a0d6ac885cb2ea113833cb823ed0b3d"
     },
     "linux-x64": {
-      "url": "https://opencode.ai/files/bin/2.5.1/opencode-linux-x64.tar.gz",
-      "sha256": "44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def"
+      "url": "https://opencode.ai/files/bin/2.6.0/opencode-linux-x64.tar.gz",
+      "sha256": "140fc95561a32f527cd2508b5e4929df080c218d49865e8b87e11676e0d54541"
     },
     "darwin-arm64": {
-      "url": "https://opencode.ai/files/bin/2.5.1/opencode-darwin-arm64.zip",
-      "sha256": "f24bb17c7176a9064827b5098d953583aed4df89b01432ae99abfe3e6068e5ca"
+      "url": "https://opencode.ai/files/bin/2.6.0/opencode-darwin-arm64.zip",
+      "sha256": "e77676b026cac06f8a9866ba9dbc60faaf6146320113cffb173e966a2f4c2ea5"
     }
   }
 }
