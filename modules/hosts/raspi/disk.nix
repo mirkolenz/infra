@@ -61,9 +61,12 @@
         };
       };
 
-      disko.imageBuilder.extraPostVM = ''
-        ${lib.getExe pkgs.zstd} --rm -T0 "$out"/*.raw
-      '';
+      disko.imageBuilder = {
+        extraRootModules = [ "btrfs" ];
+        extraPostVM = ''
+          ${lib.getExe pkgs.zstd} --rm -T0 "$out"/*.raw
+        '';
+      };
 
       boot.growPartition = true;
       fileSystems."/".autoResize = true;
