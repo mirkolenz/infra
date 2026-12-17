@@ -1,17 +1,17 @@
 {
-  "tag_name": "v5.4.3",
+  "tag_name": "v5.4.4",
   "assets": {
     "jscpd-darwin-arm64.tar.gz": {
-      "id": 723169096,
-      "digest": "sha256:e119c4c5388118ad348a799c478589f7ad0fa707c0b7c819d6febc94f6f98522"
+      "id": 896920162,
+      "digest": "sha256:bf046985d3324b9a64a71a6b4fd0cafc1c1474a702a3c89db1da297665f038bd"
     },
     "jscpd-linux-arm64-gnu.tar.gz": {
-      "id": 723169094,
-      "digest": "sha256:221a62a254ab4cc42f26e076943ca79ecd311ae41646a76a08e4b790ed8c5fbe"
+      "id": 896920161,
+      "digest": "sha256:3cfb392fbc50bc7eb095dee131e59816cc6b7f9c2ecc67bcf0908550b4155d83"
     },
     "jscpd-linux-x64-gnu.tar.gz": {
-      "id": 723169098,
-      "digest": "sha256:a19d719331b21a047a7537f982566dabcf6d6e5f51581c3b80d9c420979cc92c"
+      "id": 896920156,
+      "digest": "sha256:14c45e3a679b358548d7c27b2c495bb24cd11bd2619b65cbe4dacffca9655941"
     }
   }
 }
