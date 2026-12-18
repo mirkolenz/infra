@@ -21,6 +21,12 @@
 
       systemd.enableStrictShellChecks = true;
 
+      # The coredump socket of systemd-coredumpd needs kernel 6.19, and upstream asks to disable the unit
+      # where such a kernel is known to be unavailable. Otherwise it skips itself on every activation,
+      # which fails the start job of systemd-coredump-register that it upholds and triggers `OnFailure=`.
+      # Coredumps then use the per-crash `systemd-coredump@.service` of 50-coredump.conf.
+      systemd.services.systemd-coredumpd.enable = lib.versionAtLeast config.boot.kernelPackages.kernel.version "6.19";
+
       documentation = {
         nixos.enable = false;
         # this is slow
