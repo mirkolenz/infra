@@ -27,7 +27,7 @@ let
   isFileBackup = backup: hasPaths backup || backup.dynamicFilesFrom != null;
   isCommandBackup = backup: backup.command != [ ];
 
-  # Exports the variables of the NixOS service, the environment file takes precedence as in systemd.
+  # Like the nixpkgs wrapper, source only trusted environment files.
   mkEnvironment =
     name: backup:
     let
@@ -45,6 +45,9 @@ let
           RESTIC_PROGRESS_FPS = lib.mapNullable toString backup.progressFps;
           RCLONE_CONFIG = backup.rcloneConfigFile;
         }
+        // lib.optionalAttrs backup.onepassword.enable {
+          AWS_SHARED_CREDENTIALS_FILE = config.services.onepassword-secrets.templatePaths.resticAws;
+        }
         // mapRclone (
           n: "RCLONE_" + lib.toUpper (lib.replaceStrings [ "-" ] [ "_" ] n)
         ) backup.rcloneOptions
@@ -54,7 +57,9 @@ let
     ''
       set -a
       ${lib.toShellVars variables}
-      ${lib.optionalString (backup.environmentFile != null) "source ${backup.environmentFile}"}
+      ${lib.optionalString (
+        backup.environmentFile != null
+      ) "source ${lib.escapeShellArg backup.environmentFile}"}
       set +a
     '';
 
@@ -158,7 +163,7 @@ let
             fi
           }
         ''
-        ++ lib.optional (hasPaths backup) ''cat ${pkgs.writeText "staticPaths" (lib.concatLines backup.paths)} >> "$files"''
+        ++ lib.optional (hasPaths backup) ''printf '%s\n' ${lib.escapeShellArgs backup.paths} >> "$files"''
         ++ lib.optional (
           backup.dynamicFilesFrom != null
         ) ''${pkgs.writeScript "dynamicFilesFromScript" backup.dynamicFilesFrom} >> "$files"''
@@ -184,6 +189,8 @@ let
     );
 in
 {
+  imports = [ ../shared/_restic.nix ];
+
   options.services.restic.backups = lib.mkOption {
     inherit (nixosOption) default description example;
     type = lib.types.attrsOf (
@@ -191,21 +198,23 @@ in
         nixosOption.type.nestedTypes.elemType.getSubModules
         ++ [
           {
-            options.apfsSnapshot = lib.mkEnableOption ''
-              backing up a temporary APFS snapshot of the data volume for a consistent point-in-time state.
-              All paths must reside on the data volume, anchored exclude patterns are rebased onto the snapshot
-            '';
-            options.skipMeteredNetworks = lib.mkEnableOption ''
-              skipping runs when offline or on networks that are metered like hotspots or set to Low Data Mode in the network settings
-            '';
-            options.interval = lib.mkOption {
-              type = lib.types.nullOr launchdTypes.StartCalendarInterval;
-              # hourly, so skipped runs such as by `skipMeteredNetworks` are caught up soon
-              default = [ { Minute = 0; } ];
-              description = ''
-                The calendar interval at which the backup runs, `timerConfig` is ignored on darwin.
-                If null, the backup only runs when started with `launchctl kickstart`.
+            options = {
+              apfsSnapshot = lib.mkEnableOption ''
+                backing up a temporary APFS snapshot of the data volume for a consistent point-in-time state.
+                All paths must reside on the data volume, anchored exclude patterns are rebased onto the snapshot
               '';
+              skipMeteredNetworks = lib.mkEnableOption ''
+                skipping runs when offline or on networks that are metered like hotspots or set to Low Data Mode in the network settings
+              '';
+              interval = lib.mkOption {
+                type = lib.types.nullOr launchdTypes.StartCalendarInterval;
+                # hourly, so skipped runs such as by `skipMeteredNetworks` are caught up soon
+                default = [ { Minute = 0; } ];
+                description = ''
+                  The calendar interval at which the backup runs, `timerConfig` is ignored on darwin.
+                  If null, the backup only runs when started with `launchctl kickstart`.
+                '';
+              };
             };
           }
         ]
@@ -256,6 +265,7 @@ in
     environment.systemPackages = lib.mapAttrsToList (
       name: backup:
       pkgs.writeShellScriptBin "restic-${name}" ''
+        set -euo pipefail
         ${mkEnvironment name backup}
         exec ${mkResticCmd backup} "$@"
       ''
