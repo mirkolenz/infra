@@ -4,7 +4,7 @@
 { lib, config, ... }:
 {
   options.custom.features = {
-    unattended.enable = lib.mkEnableOption "unattended operation (always-on host: no sleep, auto-upgrade)";
+    unattended.enable = lib.mkEnableOption "unattended operation with no sleep, automatic upgrades and SSH checks on trial boots";
     extras.enable = lib.mkEnableOption "extra packages beyond the base set";
     agents.enable =
       lib.mkEnableOption "coding agents with access to the GitHub token when OpNix is enabled"

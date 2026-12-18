@@ -10,6 +10,8 @@
     }:
     let
       cfg = config.boot.lanzaboote;
+      inherit (config.services) openssh;
+      sshUnit = if openssh.startWhenNeeded then "sshd.socket" else "sshd.service";
     in
     {
       boot.binfmt.preferStaticEmulators = true;
@@ -19,21 +21,38 @@
         timeout = lib.mkDefault 0;
         generic-extlinux-compatible.configurationLimit = lib.mkDefault 10;
         grub.configurationLimit = lib.mkDefault 10;
-        systemd-boot.configurationLimit = lib.mkDefault 10;
-        systemd-boot.editor = false;
-        systemd-boot.bootCounting = {
-          enable = lib.mkDefault true;
-          # A single power loss during the first boot must not discard a good generation.
-          tries = lib.mkDefault 2;
+        systemd-boot = {
+          configurationLimit = lib.mkDefault 10;
+          editor = false;
+          bootCounting = {
+            enable = lib.mkDefault true;
+            # A single power loss during the first boot must not discard a good generation.
+            tries = lib.mkDefault 2;
+          };
         };
         efi.canTouchEfiVariables = lib.mkDefault true;
       };
 
-      # Only a generation still on trial pulls in this target, so a good one never reboots on its own.
-      # A hung boot would otherwise wait for a power cycle instead of using up its tries.
-      systemd.targets.boot-complete.unitConfig = lib.mkIf config.custom.features.unattended.enable {
-        JobTimeoutSec = "5min";
-        JobTimeoutAction = "reboot-force";
+      # Only trial boots pull in boot-complete.target through systemd-bless-boot.
+      systemd = lib.mkIf config.custom.features.unattended.enable {
+        targets.boot-complete.unitConfig = {
+          JobTimeoutSec = "5min";
+          JobTimeoutAction = "reboot-force";
+        };
+
+        services.boot-check-sshd = lib.mkIf openssh.enable {
+          description = "Check SSH before accepting a new generation";
+          requiredBy = [ "boot-complete.target" ];
+          before = [ "boot-complete.target" ];
+          after = [ sshUnit ];
+          restartIfChanged = false;
+          unitConfig.FailureAction = "reboot";
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${config.systemd.package}/bin/systemctl is-active ${sshUnit}";
+          };
+        };
       };
 
       boot.lanzaboote = {
