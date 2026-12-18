@@ -6,11 +6,12 @@
   options.custom.features = {
     unattended.enable = lib.mkEnableOption "unattended operation (always-on host: no sleep, auto-upgrade)";
     extras.enable = lib.mkEnableOption "extra packages beyond the base set";
-    agents.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = config.custom.features.extras.enable;
-      description = "Whether to set up the coding agents, read by both the system and home-manager.";
-    };
+    agents.enable =
+      lib.mkEnableOption "coding agents with access to the GitHub token when OpNix is enabled"
+      // {
+        default = config.custom.features.extras.enable;
+        defaultText = lib.literalExpression "config.custom.features.extras.enable";
+      };
     graphical = {
       enable = lib.mkOption {
         type = lib.types.bool;
