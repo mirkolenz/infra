@@ -1,6 +1,5 @@
-# Push notifications via ntfy. The template `notify@<unit>.service` publishes the result
-# and the last log lines of the unit, and a top-level drop-in adds it as `OnFailure=`
-# to every system service. Other units may use it as `onSuccess` too.
+# Push notifications via ntfy. The template `notify@<unit>.service` publishes the last log lines
+# of the unit in the current boot, and a top-level drop-in adds it as `OnFailure=` to every system service.
 {
   config,
   lib,
@@ -54,23 +53,23 @@ in
         pkgs.curl
       ];
       scriptArgs = "%i";
+      # The unit and boot matches use the journal index, so the lookup stays cheap,
+      # and they include the messages of PID 1, which explain failed jobs of units that never ran.
       # jq truncates by code points, ntfy turns messages above 4K into attachments.
       # The retries back off exponentially for about 4 minutes,
       # and each attempt times out, so a blackholed tailnet address while away cannot stall them.
       script = ''
         unit=$1
-        result=$(systemctl show --property=Result --value "$unit")
-        journalctl --unit="$unit" --invocation=0 --lines=10 --output=cat --no-pager |
+        journalctl --unit="$unit" --boot --lines=10 --output=cat --no-pager --quiet |
           jq --raw-input --slurp \
             --arg topic ${lib.escapeShellArg cfg.topic} \
-            --arg title "$unit: $result on ${config.networking.hostName}" \
-            --arg result "$result" \
+            --arg title "$unit failed on ${config.networking.hostName}" \
             '{
               topic: $topic,
               title: $title,
               message: .[-3000:],
-              priority: (if $result == "success" then 3 else 4 end),
-              tags: [if $result == "success" then "white_check_mark" else "rotating_light" end]
+              priority: 4,
+              tags: ["rotating_light"]
             }' |
           curl --fail-with-body --silent --show-error \
             --max-time 10 --retry 8 --retry-all-errors \
