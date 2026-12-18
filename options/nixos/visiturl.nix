@@ -5,7 +5,8 @@
   ...
 }:
 let
-  cfg = config.custom.visiturl;
+  enabled = lib.filterAttrs (_: entry: entry.enable) config.custom.visiturl;
+  units = lib.mapAttrs' (_: entry: lib.nameValuePair entry.name entry) enabled;
 in
 {
   options.custom.visiturl = lib.mkOption {
@@ -25,15 +26,19 @@ in
               default = "";
             };
             url = lib.mkOption {
-              type = lib.types.str;
-              example = "$URL";
+              type = lib.types.nullOr lib.types.singleLineStr;
+              default = null;
+              example = "https://example.com/health";
+              description = "Public URL stored in the Nix store.";
+            };
+            urlFile = lib.mkOption {
+              type = lib.types.nullOr lib.types.externalPath;
+              default = null;
+              example = "/etc/credstore/heartbeat.url";
+              description = "File containing the complete URL, including any secret token.";
             };
             interval = lib.mkOption {
               type = lib.types.str;
-            };
-            envFile = lib.mkOption {
-              type = with lib.types; nullOr path;
-              default = null;
             };
           };
         }
@@ -41,32 +46,32 @@ in
     );
   };
   config = {
-    systemd.timers = lib.mapAttrs' (_: entry: {
-      inherit (entry) name;
-      value = lib.mkIf entry.enable {
-        wantedBy = [ "timers.target" ];
-        description = entry.description;
-        timerConfig = {
-          OnBootSec = entry.interval;
-          OnUnitActiveSec = entry.interval;
-          Unit = "${entry.name}.service";
-        };
+    assertions = lib.mapAttrsToList (name: entry: {
+      assertion = (entry.url != null) != (entry.urlFile != null);
+      message = "custom.visiturl.${name} requires exactly one of url or urlFile.";
+    }) enabled;
+
+    systemd.timers = lib.mapAttrs (_: entry: {
+      wantedBy = [ "timers.target" ];
+      inherit (entry) description;
+      timerConfig = {
+        OnBootSec = entry.interval;
+        OnUnitActiveSec = entry.interval;
       };
-    }) cfg;
-    systemd.services = lib.mapAttrs' (_: entry: {
-      inherit (entry) name;
-      value = lib.mkIf entry.enable {
-        wants = [ "network-online.target" ];
-        after = [ "network-online.target" ];
-        script = /* bash */ ''
-          ${lib.getExe pkgs.wget} "${entry.url}" -O -
-        '';
-        serviceConfig = {
-          Type = "oneshot";
-          DynamicUser = true;
-          EnvironmentFile = lib.mkIf (entry.envFile != null) entry.envFile;
-        };
+    }) units;
+
+    systemd.services = lib.mapAttrs (_: entry: {
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        DynamicUser = true;
+        # Keep the URL out of the process list and the response out of the journal.
+        LoadCredential = "url:${
+          if entry.urlFile != null then entry.urlFile else pkgs.writeText "${entry.name}-url" entry.url
+        }";
+        ExecStart = "${lib.getExe pkgs.wget} --quiet --output-document=/dev/null --input-file=%d/url";
       };
-    }) cfg;
+    }) units;
   };
 }
