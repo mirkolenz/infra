@@ -370,6 +370,21 @@ def set_root_owned(path: Path, mode: int) -> None:
     shutil.chown(path, 0, 0)
 
 
+def _write_password_hash(path: Path, hashed: str) -> None:
+    """Atomically replace the password file without following a target symlink."""
+    # Override the umask and any group inherited from a setgid parent.
+    for directory in reversed(path.parents):
+        if not directory.is_dir():
+            directory.mkdir()
+            set_root_owned(directory, 0o755)
+
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / path.name
+        staged.write_text(f"{hashed}\n")
+        set_root_owned(staged, 0o600)
+        staged.replace(path)
+
+
 def prompt_secret(prompt: str) -> str:
     """Prompt for a hidden value until it is typed the same way twice."""
     while True:
@@ -476,7 +491,7 @@ def passwd(cfg: Config, machine: str, user: str, root: Path) -> None:
         change_keyring(control, original, password)
         print(f"Re-encrypted the login keyring of {user}.", file=sys.stderr)
 
-    # Hand the password over on stdin; argv is world-readable via /proc.
+    # Keep the password out of /proc by passing it on stdin.
     hashed = run(
         *flake_program(cfg, "mkpasswd"),
         "--method=yescrypt",
@@ -484,19 +499,7 @@ def passwd(cfg: Config, machine: str, user: str, root: Path) -> None:
         stdin=password,
         capture=True,
     ).strip()
-    # Create missing ancestors one at a time: mkdir's mode is masked by the
-    # caller's umask, and a setgid parent would hand the new directory its group.
-    for directory in reversed(file.parents):
-        if not directory.is_dir():
-            directory.mkdir()
-            set_root_owned(directory, 0o755)
-
-    # Settle ownership while the file is still empty. Running as root only covers
-    # a file we create here; chown is what stops an existing one, say from an
-    # /etc/nixos owned by the user, holding the hash as theirs.
-    file.touch()
-    set_root_owned(file, 0o600)
-    file.write_text(f"{hashed}\n")
+    _write_password_hash(file, hashed)
     print(f"Wrote {file}, rebuild the configuration to apply.", file=sys.stderr)
 
 
