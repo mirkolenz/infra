@@ -50,6 +50,23 @@
       };
     };
 
+    # A Caddyfile formatted like the NixOS module does it, since caddy warns about unformatted ones.
+    mkCaddyfile =
+      {
+        pkgs,
+        caddy,
+        text,
+      }:
+      pkgs.runCommand "Caddyfile"
+        {
+          inherit text;
+          passAsFile = [ "text" ];
+        }
+        ''
+          cp "$textPath" "$out"
+          ${lib.getExe caddy} fmt --overwrite "$out"
+        '';
+
     # A value home-manager links rather than writes.
     inherit (inputs.home-manager.lib.hm.strings) isPathLike;
 

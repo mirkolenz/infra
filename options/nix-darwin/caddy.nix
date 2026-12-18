@@ -23,18 +23,17 @@ let
     }
   '';
 
-  Caddyfile = pkgs.writeText "Caddyfile" ''
-    {
-      ${cfg.globalConfig}
-    }
-    ${cfg.extraConfig}
-    ${lib.concatMapStringsSep "\n" mkVHostConf (lib.attrValues cfg.virtualHosts)}
-  '';
-
-  configFile = pkgs.runCommand "Caddyfile" { } ''
-    cp --no-preserve=mode ${Caddyfile} $out
-    ${lib.getExe cfg.package} fmt --overwrite $out
-  '';
+  configFile = lib'.mkCaddyfile {
+    inherit pkgs;
+    caddy = cfg.package;
+    text = ''
+      {
+        ${cfg.globalConfig}
+      }
+      ${cfg.extraConfig}
+      ${lib.concatMapStringsSep "\n" mkVHostConf (lib.attrValues cfg.virtualHosts)}
+    '';
+  };
 in
 {
   options.services.caddy = {
