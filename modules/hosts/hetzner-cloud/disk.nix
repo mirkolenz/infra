@@ -1,3 +1,4 @@
+{ lib', ... }:
 {
   configurations.nixos.hetzner-cloud.module =
     { lib, ... }:
@@ -15,7 +16,7 @@
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
-                mountOptions = [ "umask=0077" ];
+                mountOptions = lib'.disk.espMountOptions;
               };
             };
             root = {
@@ -24,27 +25,9 @@
                 type = "btrfs";
                 extraArgs = [ "-f" ];
                 subvolumes = {
-                  "/root" = {
-                    mountpoint = "/";
-                    mountOptions = [
-                      "compress=zstd"
-                      "noatime"
-                    ];
-                  };
-                  "/home" = {
-                    mountpoint = "/home";
-                    mountOptions = [
-                      "compress=zstd"
-                      "noatime"
-                    ];
-                  };
-                  "/nix" = {
-                    mountpoint = "/nix";
-                    mountOptions = [
-                      "compress=zstd"
-                      "noatime"
-                    ];
-                  };
+                  "/root" = lib'.disk.btrfs "/";
+                  "/home" = lib'.disk.btrfs "/home";
+                  "/nix" = lib'.disk.btrfs "/nix";
                 };
               };
             };

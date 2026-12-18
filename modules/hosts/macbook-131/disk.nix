@@ -1,3 +1,4 @@
+{ lib', ... }:
 {
   configurations.nixos.macbook-131.module = {
     disko.devices.disk.main = {
@@ -13,7 +14,7 @@
               type = "filesystem";
               format = "vfat";
               mountpoint = "/boot";
-              mountOptions = [ "umask=0077" ];
+              mountOptions = lib'.disk.espMountOptions;
             };
           };
           luks = {
@@ -21,7 +22,6 @@
             content = {
               type = "luks";
               name = "cryptroot";
-              # settings.keyFile = "/tmp/secret.key";
               # Skipping dm-crypt's workqueues cut its write latency to that of the SSD,
               # it had averaged 20 ms against below 1 ms on the NVMe device itself.
               settings = {
@@ -31,29 +31,10 @@
               content = {
                 type = "btrfs";
                 extraArgs = [ "-f" ];
-                # zstd:1 instead of the default level 3 spares the weak CPU on writes.
                 subvolumes = {
-                  "/root" = {
-                    mountpoint = "/";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
-                  "/home" = {
-                    mountpoint = "/home";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
-                  "/nix" = {
-                    mountpoint = "/nix";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
+                  "/root" = lib'.disk.btrfsLowEnd "/";
+                  "/home" = lib'.disk.btrfsLowEnd "/home";
+                  "/nix" = lib'.disk.btrfsLowEnd "/nix";
                   "/swap" = {
                     mountpoint = "/swap";
                     mountOptions = [ "noatime" ];

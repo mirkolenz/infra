@@ -9,10 +9,26 @@
   config,
   ...
 }:
+let
+  subvolume = compression: mountpoint: {
+    inherit mountpoint;
+    mountOptions = [
+      "compress=${compression}"
+      "noatime"
+    ];
+  };
+in
 {
   _module.args.lib' = config.flake.lib;
 
   flake.lib = inputs.flocken.lib // {
+    disk = {
+      btrfs = subvolume "zstd";
+      # Level 1 reduces CPU usage on slower hosts.
+      btrfsLowEnd = subvolume "zstd:1";
+      espMountOptions = [ "umask=0077" ];
+    };
+
     # The levels of reasoning effort that `programs.agents` knows, from none to the most.
     reasoningEfforts = [
       "none"

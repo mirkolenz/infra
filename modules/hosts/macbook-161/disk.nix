@@ -1,5 +1,6 @@
 # https://wiki.t2linux.org/distributions/nixos/installation/
 # https://github.com/nix-community/disko/blob/master/example/luks-btrfs-subvolumes.nix
+{ lib', ... }:
 let
   disk = "/dev/disk/by-id/nvme-APPLE_SSD_AP1024N_C02001700E3N9V014";
 in
@@ -19,7 +20,7 @@ in
           type = "filesystem";
           format = "vfat";
           mountpoint = "/boot";
-          mountOptions = [ "umask=0077" ];
+          mountOptions = lib'.disk.espMountOptions;
         };
       };
       main = {
@@ -29,8 +30,6 @@ in
         content = {
           type = "luks";
           name = "cryptroot";
-          # settings.keyFile = "/tmp/secret.key";
-          # dm-crypt's workqueues only add latency on SSDs.
           settings = {
             allowDiscards = true;
             bypassWorkqueues = true;
@@ -39,27 +38,9 @@ in
             type = "btrfs";
             extraArgs = [ "-f" ];
             subvolumes = {
-              "/root" = {
-                mountpoint = "/";
-                mountOptions = [
-                  "compress=zstd"
-                  "noatime"
-                ];
-              };
-              "/home" = {
-                mountpoint = "/home";
-                mountOptions = [
-                  "compress=zstd"
-                  "noatime"
-                ];
-              };
-              "/nix" = {
-                mountpoint = "/nix";
-                mountOptions = [
-                  "compress=zstd"
-                  "noatime"
-                ];
-              };
+              "/root" = lib'.disk.btrfs "/";
+              "/home" = lib'.disk.btrfs "/home";
+              "/nix" = lib'.disk.btrfs "/nix";
             };
           };
         };

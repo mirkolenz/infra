@@ -1,3 +1,4 @@
+{ lib', ... }:
 {
   configurations.nixos.macbook-113.module = {
     disko.devices.disk.main = {
@@ -13,7 +14,7 @@
               type = "filesystem";
               format = "vfat";
               mountpoint = "/boot";
-              mountOptions = [ "umask=0077" ];
+              mountOptions = lib'.disk.espMountOptions;
             };
           };
           luks = {
@@ -21,8 +22,6 @@
             content = {
               type = "luks";
               name = "cryptroot";
-              # settings.keyFile = "/tmp/secret.key";
-              # dm-crypt's workqueues only add latency on SSDs.
               settings = {
                 allowDiscards = true;
                 bypassWorkqueues = true;
@@ -30,29 +29,10 @@
               content = {
                 type = "btrfs";
                 extraArgs = [ "-f" ];
-                # zstd:1 instead of the default level 3 spares the weak CPU on writes.
                 subvolumes = {
-                  "/root" = {
-                    mountpoint = "/";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
-                  "/home" = {
-                    mountpoint = "/home";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
-                  "/nix" = {
-                    mountpoint = "/nix";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
+                  "/root" = lib'.disk.btrfsLowEnd "/";
+                  "/home" = lib'.disk.btrfsLowEnd "/home";
+                  "/nix" = lib'.disk.btrfsLowEnd "/nix";
                 };
               };
             };

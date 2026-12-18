@@ -1,4 +1,5 @@
 # Flashed as image, see the README, and grown to the card size on first boot.
+{ lib', ... }:
 {
   configurations.nixos.raspi.module =
     { lib, pkgs, ... }:
@@ -19,7 +20,7 @@
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
-                mountOptions = [ "umask=0077" ];
+                mountOptions = lib'.disk.espMountOptions;
               };
             };
             root = {
@@ -27,29 +28,10 @@
               content = {
                 type = "btrfs";
                 extraArgs = [ "-f" ];
-                # zstd:1 instead of the default level 3 spares the weak CPU on writes.
                 subvolumes = {
-                  "/root" = {
-                    mountpoint = "/";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
-                  "/home" = {
-                    mountpoint = "/home";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
-                  "/nix" = {
-                    mountpoint = "/nix";
-                    mountOptions = [
-                      "compress=zstd:1"
-                      "noatime"
-                    ];
-                  };
+                  "/root" = lib'.disk.btrfsLowEnd "/";
+                  "/home" = lib'.disk.btrfsLowEnd "/home";
+                  "/nix" = lib'.disk.btrfsLowEnd "/nix";
                   "/swap" = {
                     mountpoint = "/swap";
                     mountOptions = [ "noatime" ];
