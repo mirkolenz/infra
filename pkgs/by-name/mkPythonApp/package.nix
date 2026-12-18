@@ -4,7 +4,6 @@
   python3Minimal,
   infra-apps,
   runCommand,
-  writeText,
   writers,
   lndir,
   removeReferencesTo,
@@ -86,11 +85,6 @@ let
         infra-apps
       ]
       ++ lib.optionals (extra != null) infra-apps.optional-dependencies.${extra};
-      launcher = writeText "${pname}-launcher" ''
-        from ${module} import ${function}
-
-        ${function}()
-      '';
       docsEnv = python.withPackages (_: [ argparse-manpage ] ++ libraries);
       register =
         shell: "${lib.getExe' argcomplete "register-python-argcomplete"} --shell ${shell} ${pname}";
@@ -109,7 +103,12 @@ let
             ''
               install -Dm755 ${python3Minimal.interpreter} $out/bin/${pname}
               ln -s ${runtime extra libraries}/lib $out/lib
-              install -Dm644 ${launcher} $out/libexec/${pname}
+              mkdir -p $out/libexec
+              cat > $out/libexec/${pname} <<'PY'
+              from ${module} import ${function}
+
+              ${function}()
+              PY
             ''
             + lib.optionalString interactive ''
               ${lib.getExe' docsEnv "argparse-manpage"} --module ${module} --function parser \
