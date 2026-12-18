@@ -1,4 +1,5 @@
-# Networking: one network manager per host and the firewall (all hosts) + tailscale (full systems).
+# Networking: one network manager per host and the firewall (all hosts),
+# tailscale (full systems), and an opt-in tailscale exit node.
 {
   flake.modules.nixos.base =
     { lib, config, ... }:
@@ -22,5 +23,10 @@
       enable = true;
       openFirewall = true;
     };
+  };
+
+  flake.modules.nixos.tailscale-exit-node.services.tailscale = {
+    extraSetFlags = [ "--advertise-exit-node" ];
+    useRoutingFeatures = "server";
   };
 }

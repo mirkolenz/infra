@@ -18,6 +18,7 @@ in
       {
         imports = [
           nixos.default
+          nixos.tailscale-exit-node
           "${inputs.nixos-hardware}/common/cpu/intel/cpu-only.nix"
           "${inputs.nixos-hardware}/common/gpu/amd"
         ];
@@ -41,13 +42,6 @@ in
           name = "enp10s0";
           DHCP = "yes";
           linkConfig.RequiredForOnline = false;
-        };
-
-        services.tailscale = {
-          extraSetFlags = [
-            "--advertise-exit-node"
-          ];
-          useRoutingFeatures = "server";
         };
       };
   };

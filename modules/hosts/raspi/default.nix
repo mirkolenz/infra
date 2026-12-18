@@ -9,6 +9,7 @@ in
       imports = [
         modules.nixos.default
         modules.nixos.low-end
+        modules.nixos.tailscale-exit-node
       ];
 
       custom.user.login = "mlenz";
@@ -16,13 +17,6 @@ in
       users.groups.mlenz.gid = 1000;
 
       custom.features.unattended.enable = true;
-
-      services.tailscale = {
-        extraSetFlags = [
-          "--advertise-exit-node"
-        ];
-        useRoutingFeatures = "server";
-      };
     };
   };
 }
