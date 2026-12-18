@@ -24,7 +24,7 @@
           # A single power loss during the first boot must not discard a good generation.
           tries = lib.mkDefault 2;
         };
-        efi.canTouchEfiVariables = true;
+        efi.canTouchEfiVariables = lib.mkDefault true;
       };
 
       # Only a generation still on trial pulls in this target, so a good one never reboots on its own.

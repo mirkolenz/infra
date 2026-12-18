@@ -2,7 +2,7 @@
 { inputs, ... }:
 {
   configurations.nixos.raspi.module =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     {
       imports = [ "${inputs.nixos-hardware}/raspberry-pi/4" ];
 
@@ -11,7 +11,7 @@
         generic-extlinux-compatible.enable = false;
         systemd-boot.enable = true;
         # U-Boot cannot store variables at runtime, so it starts the default path of the ESP.
-        efi.canTouchEfiVariables = lib.mkForce false;
+        efi.canTouchEfiVariables = false;
       };
 
       # The mainline kernel comes from the binary cache, unlike the vendor one of nixos-hardware.
