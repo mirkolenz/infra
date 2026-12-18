@@ -11,6 +11,8 @@
 }:
 let
   cfg = config.services.kopia;
+  op = config.services.onepassword-secrets;
+  item = "op://NixOS/${cfg.onepassword.item}";
   inherit (config.networking) hostName;
   inherit (lib) types;
   jsonFormat = pkgs.formats.json { };
@@ -28,7 +30,23 @@ let
     )
   );
 
-  # Exports the variables of kopia, failing when a secret is unreadable.
+  credentialFilesType = types.addCheck (types.attrsOf types.externalPath) (
+    files: lib.all lib.strings.isValidPosixName (lib.attrNames files)
+  );
+
+  # Keep the assignment separate from export so a failed read stops the script.
+  loadCredentials = lib.concatMapAttrsStringSep "\n" (
+    name: path: ''
+      if [[ -v CREDENTIALS_DIRECTORY ]]; then
+        ${name}=$(< "$CREDENTIALS_DIRECTORY/${name}")
+      else
+        ${name}=$(< ${lib.escapeShellArg path})
+      fi
+
+      export ${name}
+    ''
+  );
+
   mkEnvironment = repo: ''
     set -euo pipefail
     set -a
@@ -39,49 +57,55 @@ let
       KOPIA_CHECK_FOR_UPDATES = "false";
       KOPIA_PERSIST_CREDENTIALS_ON_CONNECT = "false";
     }}
-    KOPIA_PASSWORD=$(< ${lib.escapeShellArg repo.passwordFile})
-    ${lib.optionalString (
-      repo.environmentFile != null
-    ) "source ${lib.escapeShellArg repo.environmentFile}"}
     set +a
+
+    ${loadCredentials repo.credentials}
   '';
 
   # Serialized by a lock, since the jobs of a repository share its connection,
   # and released before the job runs, since the server holds on to its descriptors.
-  mkConnectArgs = repo: lib.escapeShellArgs ([ repo.backend ] ++ toArgs repo.settings);
+  mkConnect =
+    name: repo:
+    let
+      args = lib.escapeShellArgs ([ repo.backend ] ++ toArgs repo.settings);
+    in
+    ''
+      stamp=${lib.escapeShellArg "${repo.dirs.state}/connection"}
+      hash=${lib.hashString "sha256" args}
 
-  mkConnect = name: repo: ''
-    stamp=${lib.escapeShellArg "${repo.dirs.state}/connection"}
-    hash=${lib.hashString "sha256" (mkConnectArgs repo)}
+      {
+        ${lib.getExe' pkgs.flock "flock"} 9
 
-    {
-      ${lib.getExe' pkgs.flock "flock"} 9
+        if [[ ! -f $KOPIA_CONFIG_PATH || ! -f $stamp || $(< "$stamp") != "$hash" ]]; then
+          if [[ -f $KOPIA_CONFIG_PATH ]]; then
+            ${kopia} repository disconnect
+          fi
 
-      if [[ ! -f $KOPIA_CONFIG_PATH || ! -f $stamp || $(< "$stamp") != "$hash" ]]; then
-        if [[ -f $KOPIA_CONFIG_PATH ]]; then
-          ${kopia} repository disconnect
+          ${kopia} repository connect ${args}${lib.optionalString repo.initialize " || ${kopia} repository create ${args}"}
+          echo "$hash" > "$stamp"
         fi
 
-        ${kopia} repository connect ${mkConnectArgs repo}${lib.optionalString repo.initialize " || ${kopia} repository create ${mkConnectArgs repo}"}
-        echo "$hash" > "$stamp"
-      fi
-
-      ${lib.optionalString (repo.policies != { } || repo.deleteOtherPolicies) ''
-        ${kopia} policy import --from-file=${jsonFormat.generate "kopia-${name}-policies.json" repo.policies}${lib.optionalString repo.deleteOtherPolicies " --delete-other-policies"}
-      ''}
-    } 9> ${lib.escapeShellArg "${repo.dirs.state}/lock"}
-  '';
-
-  mkJob =
-    name: repo: job: text:
-    pkgs.writeShellScript "kopia-${name}-${job}" ''
-      ${mkEnvironment repo}
-      ${mkConnect name repo}
-      ${text}
+        ${lib.optionalString (repo.policies != { } || repo.deleteOtherPolicies) ''
+          ${kopia} policy import --from-file=${jsonFormat.generate "kopia-${name}-policies.json" repo.policies}${lib.optionalString repo.deleteOtherPolicies " --delete-other-policies"}
+        ''}
+      } 9> ${lib.escapeShellArg "${repo.dirs.state}/lock"}
     '';
 
   repositoryModule =
     { name, config, ... }:
+    let
+      environment = mkEnvironment config;
+      connect = mkConnect name config;
+      mkJob = job: extraCredentials: text: {
+        credentials = config.credentials // extraCredentials;
+        script = pkgs.writeShellScript "kopia-${name}-${job}" ''
+          ${environment}
+          ${connect}
+          ${loadCredentials extraCredentials}
+          ${text}
+        '';
+      };
+    in
     {
       options = {
         user = lib.mkOption {
@@ -106,20 +130,26 @@ let
           };
           description = ''
             Flags of `kopia repository connect <backend>`, covering the backend and the connection.
-            Secrets like `AWS_SECRET_ACCESS_KEY` belong into {option}`environmentFile`.
-            Changing them reconnects the repository.
+            Changing these flags reconnects the repository.
+            Use {option}`credentials` for secrets such as `AWS_SECRET_ACCESS_KEY`.
           '';
         };
 
+        onepassword.enable = lib.mkEnableOption "the repository password and S3 credentials in services.kopia.onepassword.item";
+
         passwordFile = lib.mkOption {
-          type = types.str;
+          type = types.externalPath;
           description = "File containing the repository password.";
         };
 
-        environmentFile = lib.mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          description = "Bash script sourced before kopia runs, exporting variables such as the credentials of the backend.";
+        credentials = lib.mkOption {
+          type = credentialFilesType;
+          default = { };
+          example.AWS_SECRET_ACCESS_KEY = "/etc/credstore/kopia.aws-secret";
+          description = ''
+            Files containing backend credentials, keyed by environment variable name.
+            NixOS jobs use systemd credentials. The wrapper and launchd read the files directly.
+          '';
         };
 
         initialize = lib.mkOption {
@@ -174,13 +204,14 @@ let
           '';
 
           passwordFile = lib.mkOption {
-            type = types.str;
+            type = types.externalPath;
             description = "File containing the password of the web UI.";
           };
 
           settings = lib.mkOption {
             type = types.submodule {
               freeformType = settingsType;
+              options.insecure = lib.mkEnableOption "serving the Kopia web UI without TLS";
               options.address = lib.mkOption {
                 type = types.str;
                 default = "http://127.0.0.1:51515";
@@ -189,10 +220,7 @@ let
             };
             default = { };
             example.server-username = "admin";
-            description = ''
-              Flags of `kopia server start`.
-              Without `tls-cert-file`, the server runs without TLS and belongs behind a reverse proxy.
-            '';
+            description = "Flags of `kopia server start`. Configure TLS or explicitly enable insecure mode.";
           };
         };
 
@@ -216,10 +244,17 @@ let
         };
 
         jobs = lib.mkOption {
-          type = types.attrsOf types.package;
+          type = types.attrsOf (
+            types.submodule {
+              options = {
+                script = lib.mkOption { type = types.package; };
+                credentials = lib.mkOption { type = credentialFilesType; };
+              };
+            }
+          );
           internal = true;
           readOnly = true;
-          description = "The scripts of the enabled jobs, run by the platform modules.";
+          description = "The scripts and credential files of the enabled jobs.";
         };
 
         wrapper = lib.mkOption {
@@ -232,10 +267,18 @@ let
       config = {
         # stable across network changes, unlike the hostname of macOS
         settings.override-hostname = lib.mkDefault hostName;
+        passwordFile = lib.mkIf config.onepassword.enable op.secretPaths.kopiaPassword;
+        credentials = lib.mkMerge [
+          { KOPIA_PASSWORD = config.passwordFile; }
+          (lib.mkIf config.onepassword.enable {
+            AWS_ACCESS_KEY_ID = op.secretPaths.kopiaAccessKeyId;
+            AWS_SECRET_ACCESS_KEY = op.secretPaths.kopiaSecretAccessKey;
+          })
+        ];
 
         jobs =
           lib.optionalAttrs (config.paths != [ ]) {
-            backup = mkJob name config "backup" (
+            backup = mkJob "backup" { } (
               lib.escapeShellArgs (
                 cfg.sleepInhibitor
                 ++ [
@@ -248,18 +291,15 @@ let
             );
           }
           // lib.optionalAttrs config.server.enable {
-            server = mkJob name config "server" ''
-              KOPIA_SERVER_PASSWORD=$(< ${lib.escapeShellArg config.server.passwordFile}) exec ${kopia} server start ${
-                lib.escapeShellArgs (
-                  toArgs config.server.settings
-                  ++ lib.optional (config.server.settings.tls-cert-file or null == null) "--insecure"
-                )
-              }
+            server = mkJob "server" { KOPIA_SERVER_PASSWORD = config.server.passwordFile; } ''
+              exec ${kopia} server start ${lib.escapeShellArgs (toArgs config.server.settings)}
             '';
           };
 
         wrapper = pkgs.writeShellScriptBin "kopia-${name}" ''
-          ${mkEnvironment config}
+          # A calling service may have unrelated credentials.
+          unset CREDENTIALS_DIRECTORY
+          ${environment}
           exec ${kopia} "$@"
         '';
       };
@@ -270,6 +310,11 @@ in
 
   options.services.kopia = {
     package = lib.mkPackageOption pkgs "kopia" { };
+
+    onepassword.item = lib.mkOption {
+      type = types.nonEmptyStr;
+      description = "Item in the NixOS vault containing the shared repository password and S3 credentials.";
+    };
 
     sleepInhibitor = lib.mkOption {
       type = types.listOf types.str;
@@ -291,5 +336,13 @@ in
     }) cfg.repositories;
 
     environment.systemPackages = lib.mapAttrsToList (_: repo: repo.wrapper) cfg.repositories;
+
+    services.onepassword-secrets.secrets =
+      lib.mkIf (lib.any (repo: repo.onepassword.enable) (lib.attrValues cfg.repositories))
+        {
+          kopiaPassword.reference = "${item}/credential";
+          kopiaAccessKeyId.reference = "${item}/access-key-id";
+          kopiaSecretAccessKey.reference = "${item}/secret-access-key";
+        };
   };
 }

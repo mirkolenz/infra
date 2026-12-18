@@ -8,6 +8,13 @@
 let
   cfg = config.services.kopia.repositories;
 
+  # OpNix fetches the secrets before these units start and restarts them on changes.
+  onepasswordUnits = lib.concatLists (
+    lib.mapAttrsToList (name: repo: map (job: "kopia-${name}-${job}") (lib.attrNames repo.jobs)) (
+      lib.filterAttrs (_: repo: repo.onepassword.enable) cfg
+    )
+  );
+
   jobConfig = {
     backup.serviceConfig = {
       Type = "oneshot";
@@ -44,6 +51,12 @@ in
   };
 
   config = {
+    services.onepassword-secrets.secrets = lib.mkIf (onepasswordUnits != [ ]) (
+      lib.genAttrs [ "kopiaPassword" "kopiaAccessKeyId" "kopiaSecretAccessKey" ] (_: {
+        services = onepasswordUnits;
+      })
+    );
+
     services.kopia.sleepInhibitor = [
       "${config.systemd.package}/bin/systemd-inhibit"
       "--mode=block"
@@ -55,7 +68,8 @@ in
     systemd.services = lib.concatMapAttrs (
       name: repo:
       lib.mapAttrs' (
-        job: script:
+        job:
+        { script, credentials }:
         lib.nameValuePair "kopia-${name}-${job}" (
           lib.recursiveUpdate {
             description = "Kopia ${job} of ${name}";
@@ -65,6 +79,7 @@ in
               repo.paths ++ lib.optional (repo.backend == "filesystem") repo.settings.path;
             serviceConfig = {
               ExecStart = script;
+              LoadCredential = lib.mapAttrsToList (key: path: "${key}:${path}") credentials;
               User = repo.user;
               StateDirectory = repo.directory;
               CacheDirectory = repo.directory;

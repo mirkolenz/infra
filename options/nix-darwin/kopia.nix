@@ -49,7 +49,8 @@ in
     launchd.daemons = lib.concatMapAttrs (
       name: repo:
       lib.mapAttrs' (
-        job: script:
+        job:
+        { script, ... }:
         lib.nameValuePair "kopia-${name}-${job}" {
           command = "${config.custom.fullDiskAccess.shell} ${script}";
           serviceConfig = {
