@@ -24,23 +24,23 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "mcp-inspector";
-  version = "2.19.0";
+  version = "2.20.0";
 
   src = fetchFromGitHub {
     owner = "modelcontextprotocol";
     repo = "inspector";
     tag = finalAttrs.version;
-    hash = "sha256-nq0xWeUW28jO3bPF8jd72j27AH6X2Igulum95WmSSDo=";
+    hash = "sha256-9IgBb7GcVuHMXDezXPTNqWFix4H1raF8PPcK15u/XZI=";
   };
 
   # the root lockfile holds the runtime dependencies of every client
-  npmDepsHash = "sha256-qW4imkK6KQAafQ/zO/SN0PLsenbpFvJcediIbl0fkeY=";
+  npmDepsHash = "sha256-z2ndNvZeQxavEH5mgzka8QRW5pht0OyrN0YYhvbE04U=";
 
   npmDepsHashes = {
-    web = "sha256-wTY9UJa2hTUNGBBnRKHMZNmaZQJB4pGeVOAT0NLKYHQ=";
-    cli = "sha256-Fbi/6HLq4Q6sSgUeySa66LDHepcA5GdvsR9RIMHOubE=";
-    mcpdo = "sha256-ikB1o5YxQ8qO3VTtY3F8cNY9Sycx09L0vttetA2QEkw=";
-    tui = "sha256-DO/tb98H15i12rClqUvBzgeXF/8SDNCqW3B1zqreuvI=";
+    web = "sha256-tfAAKexqdUJeMunQm/KsdWCTeWA2peaIBThCTKdzqkA=";
+    cli = "sha256-+ZwJIK8yzAw3wO5C9seyaSmJLa4zWVQB79M19/acbKA=";
+    mcpdo = "sha256-rU3b+8nSd5AzvCJHnM6tHtq89MlAhwFTJaxZP1SqOvc=";
+    tui = "sha256-d1m/yu5saMkEeNDrBhrH3NeFlnPoHYYNDmO/6o47eZw=";
   };
 
   nativeBuildInputs = [ makeBinaryWrapper ];
