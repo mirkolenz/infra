@@ -9,13 +9,13 @@
 # structured json in any of the 24 official languages
 buildNpmPackage (finalAttrs: {
   pname = "eurlex";
-  version = "fulltext-2026-12-05.01-unstable-2026-11-02";
+  version = "fulltext-2026-12-05.01-unstable-2026-12-18";
 
   src = fetchFromGitHub {
     owner = "maastrichtlawtech";
     repo = "legalviz.eu";
-    rev = "89630c0ac50e304b4a63c27f4a37520c8ddbe45d";
-    hash = "sha256-BxRCovxKTYlZ6i7QWLzKVHCnpIQBugJSR4da+fAYpxc=";
+    rev = "a3defa1153b24e8955896c20693d63cc6922960d";
+    hash = "sha256-ARga0YCle+kLj97hom0x3mr2a7ejg6PXFI3E1Fop/vM=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/backend";
