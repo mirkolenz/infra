@@ -14,7 +14,6 @@
           "/usr/bin/open"
         else
           lib.getExe' pkgs.xdg-utils "xdg-open";
-      # Responses are never stored, lack validators, and evict what earlier servers cached on the origin.
       previewConfig = lib'.mkCaddyfile {
         inherit pkgs;
         caddy = pkgs.caddy-custom;
@@ -29,11 +28,10 @@
           http://:{$PREVIEW_PORT} {
             bind {$PREVIEW_HOST}
             root * {$PREVIEW_ROOT}
-            try_files {path} {path}/ {$PREVIEW_FALLBACK}
+            try_files {path} {path}.html {path}/ {$PREVIEW_FALLBACK}
             file_server browse
             header {
               Cache-Control no-store
-              Clear-Site-Data `"cache"`
               -ETag
               -Last-Modified
             }
