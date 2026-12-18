@@ -63,57 +63,50 @@ let
 
   entriesOf = root: map (entry: "${root}/${entry}");
 
-  # the executable as `cmd` with the environment variables `env`
-  wrap =
-    cmd: env:
+  # The regular executable without a name, an installation's launcher with one.
+  mkLauncher =
+    name: configDir:
+    let
+      namedInstallation = name != null;
+      cmd = if namedInstallation then "${exe}-${name}" else exe;
+      args = [
+        "--set"
+        envVar
+        configDir
+      ]
+      ++ lib.optionals namedInstallation [
+        "--set"
+        "AGENTS_INSTALLATION"
+        name
+      ];
+    in
     pkgs.runCommandLocal cmd
       {
-        nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
+        nativeBuildInputs = [
+          pkgs.makeBinaryWrapper
+        ]
+        ++ lib.optional namedInstallation pkgs.installShellFiles;
+        passthru = lib.optionalAttrs namedInstallation { installation = name; };
         meta.mainProgram = cmd;
       }
-      ''
-        makeBinaryWrapper ${lib.getExe package} $out/bin/${cmd} ${
-          lib.escapeShellArgs (
-            lib.concatLists (
-              lib.mapAttrsToList (name: value: [
-                "--set"
-                name
-                value
-              ]) env
-            )
-          )
-        }
-      '';
-
-  # completions delegate to those of the regular executable
-  mkLauncher =
-    name: installation:
-    let
-      cmd = "${exe}-${name}";
-    in
-    pkgs.symlinkJoin {
-      name = cmd;
-      paths = [
-        (wrap cmd {
-          ${envVar} = installation.dir;
-          AGENTS_INSTALLATION = name;
-        })
-        (pkgs.writeTextDir "share/fish/vendor_completions.d/${cmd}.fish" ''
-          complete --command ${cmd} --wraps ${exe}
-        '')
-        (pkgs.writeTextDir "share/zsh/site-functions/_${cmd}" ''
-          #compdef ${cmd}
-          words[1]=${exe}
-          _normal
-        '')
-      ];
-      # names the shell aliases of `programs.agents.harnesses.*.aliases`
-      passthru.installation = name;
-      meta.mainProgram = cmd;
-    };
+      (
+        ''
+          makeBinaryWrapper ${lib.getExe package} $out/bin/${cmd} ${lib.escapeShellArgs args}
+        ''
+        # Named launchers delegate completions to the regular executable.
+        + lib.optionalString namedInstallation ''
+          installShellCompletion --cmd ${cmd} \
+            --fish <(echo 'complete --command ${cmd} --wraps ${exe}') \
+            --zsh <(printf '%s\n' '#compdef ${cmd}' 'words[1]=${exe}' '_normal')
+        ''
+      );
 
   installationLaunchers = lib.mapAttrs' (
-    name: installation: lib.nameValuePair "${exe}-${name}" (mkLauncher name installation)
+    name: installation:
+    let
+      launcher = mkLauncher name installation.dir;
+    in
+    lib.nameValuePair launcher.meta.mainProgram launcher
   ) named;
 
   # Shadows the regular executable that upstream installs.
@@ -192,8 +185,7 @@ in
     launchers = lib.mkOption {
       type = lib.types.attrsOf lib.types.package;
       default =
-        installationLaunchers
-        // lib.optionalAttrs cfg.defaultLauncher { ${exe} = wrap exe { ${envVar} = dir; }; };
+        installationLaunchers // lib.optionalAttrs cfg.defaultLauncher { ${exe} = mkLauncher null dir; };
       readOnly = true;
       internal = true;
       description = "Executables of every installation by name, the regular one included with `defaultLauncher`.";

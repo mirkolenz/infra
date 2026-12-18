@@ -193,7 +193,7 @@ in
         };
         unset = listOption types.str "Variables stripped from the agents and their subprocesses.";
         files = mkOption {
-          type = types.attrsOf absolutePath;
+          type = types.attrsOf types.externalPath;
           default = { };
           example.GITHUB_TOKEN = "/var/lib/opnix/github-token";
           description = ''
