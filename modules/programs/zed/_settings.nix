@@ -71,11 +71,10 @@ in
       copilot.enable_next_edit_suggestions = false;
     }
     (lib.optionalAttrs (providers ? llama-cpp) {
-      # `model` must name one of the llama.cpp presets.
       open_ai_compatible_api = {
         api_url = "${providers.llama-cpp.url}/v1";
         max_output_tokens = 16;
-        model = "qwen3.6-35b-a3b";
+        model = providers.llama-cpp.models."qwen4-35b-a3b".name;
       };
     })
   ];
