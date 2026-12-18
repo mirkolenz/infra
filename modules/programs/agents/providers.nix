@@ -25,7 +25,6 @@
         # https://unsloth.ai/docs/models/qwen4#thinking
         "qwen4-35b-a3b" = {
           label = "Qwen 4 MoE";
-          output = 32768;
           # besides `off`, which turns thinking off, and `high` by default
           efforts = [
             "low"

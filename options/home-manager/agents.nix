@@ -97,6 +97,8 @@ in
                         };
                         output = mkOption {
                           type = types.ints.positive;
+                          default = config.context;
+                          defaultText = lib.literalExpression "config.context";
                           description = "Maximum output tokens.";
                         };
                         efforts = listOption effort ''
