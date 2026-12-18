@@ -17,6 +17,10 @@ in
           inputs.nixos-wsl.nixosModules.default
         ];
 
+        custom.user.login = "mlenz";
+        users.users.mlenz.uid = 1000;
+        users.groups.mlenz.gid = 1000;
+
         # resolv.conf is managed by config.wsl.wslConf.network.generateResolvConf
         services.resolved.enable = false;
 

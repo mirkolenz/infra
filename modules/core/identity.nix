@@ -1,13 +1,10 @@
 # Primary user identity and state version values, shared across nixos/darwin/home.
 # The option declarations live in options/shared/identity.nix.
-{ lib, ... }:
 let
   identity.custom = {
     user = {
       name = "Mirko Lenz";
       mail = "mirko@mirkolenz.com";
-      # mkDefault so per-configuration logins (standalone home, children) win
-      login = lib.mkDefault "mlenz";
       # https://github.com/mirkolenz.keys
       sshKeys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFT0P6ZLB5QOtEdpPHCF0frL3WJEQQGEpMf2r010gYH3 mlenz@macbook"

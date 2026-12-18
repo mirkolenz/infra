@@ -24,9 +24,10 @@ let
 in
 {
   flake.modules.homeManager.base =
-    { ... }@args:
+    { lib, ... }@args:
     let
       osConfig = args.osConfig or { };
+      standalone = !(args ? osConfig);
     in
     {
       imports = [
@@ -40,7 +41,8 @@ in
       config = {
         _module.args = { inherit lib'; };
         custom = {
-          standalone = !(args ? osConfig);
+          inherit standalone;
+          user.login = lib.mkIf (!standalone) osConfig.custom.user.login;
           features = osConfig.custom.features or { };
         };
       };

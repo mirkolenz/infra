@@ -1,11 +1,13 @@
 {
-  configurations.nixos.macpro.module =
-    { config, ... }:
-    {
-      users.users = {
-        root.hashedPasswordFile = "/etc/nixos/secrets/root.passwd";
-        ${config.custom.user.login}.hashedPasswordFile =
-          "/etc/nixos/secrets/${config.custom.user.login}.passwd";
+  configurations.nixos.macpro.module = {
+    custom.user.login = "mlenz";
+    users.groups.mlenz.gid = 1000;
+    users.users = {
+      root.hashedPasswordFile = "/etc/nixos/secrets/root.passwd";
+      mlenz = {
+        uid = 1000;
+        hashedPasswordFile = "/etc/nixos/secrets/mlenz.passwd";
       };
     };
+  };
 }

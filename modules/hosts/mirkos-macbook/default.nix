@@ -4,6 +4,13 @@
     system = "aarch64-darwin";
     module = {
       imports = [ config.flake.modules.darwin.default ];
+
+      custom.user.login = "mlenz";
+      users.users.mlenz = {
+        uid = 501;
+        gid = 20;
+      };
+
       networking.computerName = "Mirkos MacBook";
       custom.linuxBuilder = "orbstack";
       custom.features = {

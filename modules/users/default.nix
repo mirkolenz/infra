@@ -1,4 +1,18 @@
-# User accounts across nixos base/user/children and darwin.
+# User accounts across nixos base/user and darwin.
+let
+  primaryUser = user: pkgs: {
+    description = user.name;
+    shell = pkgs.fish;
+    openssh.authorizedKeys.keys = user.sshKeys;
+  };
+
+  subordinateRange = startField: [
+    {
+      ${startField} = 100000;
+      count = 65536;
+    }
+  ];
+in
 {
   flake.modules.nixos.base =
     { pkgs, lib, ... }:
@@ -14,75 +28,32 @@
     };
 
   flake.modules.nixos.user =
+    { config, pkgs, ... }:
+    let
+      inherit (config.custom) user;
+    in
     {
-      config,
-      pkgs,
-      lib,
-      ...
-    }:
-    {
-      users = {
-        users.${config.custom.user.login} = {
-          description = config.custom.user.name;
-          home = "/home/${config.custom.user.login}";
-          shell = pkgs.fish;
-          uid = lib.mkDefault 1000;
-          group = config.custom.user.login;
-          extraGroups = [ "wheel" ];
-          isNormalUser = true;
-          openssh.authorizedKeys.keys = config.custom.user.sshKeys;
-          subUidRanges = [
-            {
-              count = 65536;
-              startUid = 100000;
-            }
-          ];
-          subGidRanges = [
-            {
-              count = 65536;
-              startGid = 100000;
-            }
-          ];
-        };
-        groups.${config.custom.user.login} = {
-          gid = lib.mkDefault 1000;
-        };
+      users.users.${user.login} = primaryUser user pkgs // {
+        home = "/home/${user.login}";
+        group = user.login;
+        extraGroups = [ "wheel" ];
+        isNormalUser = true;
+        subUidRanges = subordinateRange "startUid";
+        subGidRanges = subordinateRange "startGid";
       };
     };
-
-  flake.modules.nixos.children = {
-    custom.user.login = "mirko";
-
-    custom.children.users = {
-      mila = {
-        description = "Mila Lenz";
-        uid = 1001;
-      };
-      levi = {
-        description = "Levi Lenz";
-        uid = 1002;
-      };
-    };
-  };
 
   flake.modules.darwin.default =
+    { config, pkgs, ... }:
+    let
+      inherit (config.custom) user;
+    in
     {
-      config,
-      pkgs,
-      lib,
-      ...
-    }:
-    {
-      system.primaryUser = config.custom.user.login;
+      system.primaryUser = user.login;
       users = {
-        knownUsers = [ config.custom.user.login ];
-        users.${config.custom.user.login} = {
-          description = config.custom.user.name;
-          home = "/Users/${config.custom.user.login}";
-          shell = pkgs.fish;
-          openssh.authorizedKeys.keys = config.custom.user.sshKeys;
-          uid = lib.mkDefault 501;
-          gid = lib.mkDefault 20;
+        knownUsers = [ user.login ];
+        users.${user.login} = primaryUser user pkgs // {
+          home = "/Users/${user.login}";
           isHidden = false;
         };
       };

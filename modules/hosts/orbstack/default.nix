@@ -23,6 +23,8 @@ in
         "${modulesPath}/virtualisation/lxc-container.nix"
       ];
 
+      custom.user.login = "mlenz";
+
       # lxc imports installer/cd-dvd/channel.nix
       system.installer.channel.enable = false;
 
