@@ -2,7 +2,6 @@
   lib,
   versionCheckHook,
   mkGitHubBinary,
-  makeBinaryWrapper,
   stdenv,
   libxcb,
 }:
@@ -19,7 +18,6 @@ mkGitHubBinary {
   versionPrefix = "v";
 
   buildInputs = lib.optionals stdenv.hostPlatform.isElf [ libxcb ];
-  nativeBuildInputs = [ makeBinaryWrapper ];
 
   # strip is not compatible with the bun runtime
   dontStrip = true;
@@ -29,7 +27,7 @@ mkGitHubBinary {
 
     mkdir -p $out/bin
     cp -r . $out/libexec
-    makeBinaryWrapper $out/libexec/pi $out/bin/pi
+    ln -s ../libexec/pi $out/bin/pi
 
     runHook postInstall
   '';

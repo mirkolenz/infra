@@ -2,7 +2,6 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
-  makeBinaryWrapper,
   nix-update-script,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
@@ -16,8 +15,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     hash = "sha256-aTONxbKVSYCUk75lhWvmLhEXvCnCEtbw6ExGZRb5aY4=";
   };
 
-  nativeBuildInputs = [ makeBinaryWrapper ];
-
   dontBuild = true;
   dontConfigure = true;
 
@@ -26,26 +23,16 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
     mkdir -p $out/bin $out/libexec
 
-    cp -r bin lib $out/libexec/
-    cp mole $out/libexec/
-    # cp $finalAttrs.goHelpers/bin/* $out/libexec/bin/
+    cp -r bin lib mole $out/libexec/
 
-    makeBinaryWrapper $out/libexec/mole $out/bin/mole
-    makeBinaryWrapper $out/libexec/mole $out/bin/mo
+    ln -s ../libexec/mole $out/bin/mole
+    ln -s ../libexec/mole $out/bin/mo
 
     runHook postInstall
   '';
 
-  passthru = {
-    updateScript = nix-update-script {
-      extraArgs = [ "--version-regex=V(.*)" ];
-    };
-    # goHelpers = buildGoModule {
-    #   pname = "mole-helpers";
-    #   inherit (finalAttrs) version src;
-    #   vendorHash = "";
-    #   ldflags = [ "-s" ];
-    # };
+  passthru.updateScript = nix-update-script {
+    extraArgs = [ "--version-regex=V(.*)" ];
   };
 
   strictDeps = true;
