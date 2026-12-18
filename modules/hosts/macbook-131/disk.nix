@@ -1,6 +1,8 @@
 { lib', ... }:
 {
   configurations.nixos.macbook-131.module = {
+    custom.initrdSsh.enable = true;
+
     disko.devices.disk.main = {
       type = "disk";
       device = "/dev/disk/by-id/nvme-APPLE_SSD_AP0256J_C08644301FFGXR4A0_1";

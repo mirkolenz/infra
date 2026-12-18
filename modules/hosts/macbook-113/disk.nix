@@ -1,6 +1,8 @@
 { lib', ... }:
 {
   configurations.nixos.macbook-113.module = {
+    custom.initrdSsh.enable = true;
+
     disko.devices.disk.main = {
       type = "disk";
       device = "/dev/disk/by-id/ata-APPLE_SSD_SM0512F_S1K5NYAF768745";

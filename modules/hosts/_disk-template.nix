@@ -2,6 +2,8 @@
 # https://github.com/nix-community/disko/blob/master/example/btrfs-subvolumes.nix
 { lib', ... }:
 {
+  custom.initrdSsh.enable = true;
+
   disko.devices.disk.main = {
     type = "disk";
     device = "PATH";
