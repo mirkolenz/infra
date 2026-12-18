@@ -15,6 +15,8 @@
       boot.binfmt.preferStaticEmulators = true;
 
       boot.loader = {
+        # Hold Space during startup to select another generation.
+        timeout = lib.mkDefault 0;
         generic-extlinux-compatible.configurationLimit = lib.mkDefault 10;
         grub.configurationLimit = lib.mkDefault 10;
         systemd-boot.configurationLimit = lib.mkDefault 10;
