@@ -35,12 +35,6 @@
       };
 
       boot.lanzaboote = {
-        # https://nix-community.github.io/lanzaboote/explanation/automatic-provisioning.html
-        autoGenerateKeys.enable = lib.mkDefault true;
-        autoEnrollKeys = {
-          enable = lib.mkDefault true;
-          autoReboot = lib.mkDefault true;
-        };
         # https://nix-community.github.io/lanzaboote/how-to-guides/enable-measured-boot.html
         measuredBoot.pcrs = lib.mkDefault [
           0
