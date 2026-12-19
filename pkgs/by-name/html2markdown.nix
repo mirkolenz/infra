@@ -7,16 +7,16 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "html2markdown";
-  version = "2.5.2";
+  version = "2.5.3";
 
   src = fetchFromGitHub {
     owner = "JohannesKaufmann";
     repo = "html-to-markdown";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Ay2ICo+zhVDLX8fpAfc+8/YrLGRCD9swDjAQHiA9+Eg=";
+    hash = "sha256-a76LtMt7eZPYN1yG9ywt5xCdzcXg2sPfVuQle/Daiz0=";
   };
 
-  vendorHash = "sha256-/7Rm01pzjIZ31wxH5mjqGpojFX5GZknjRnFKPrr4JF4=";
+  vendorHash = "sha256-zv7ckAxrofjj11pOIQtngmG8mMutNpMeB8f3BlBzVjg=";
 
   subPackages = [ "./cli/html2markdown" ];
 

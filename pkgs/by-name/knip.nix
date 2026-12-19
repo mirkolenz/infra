@@ -15,13 +15,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "knip";
-  version = "6.56.2";
+  version = "6.57.0";
 
   src = fetchFromGitHub {
     owner = "webpro-nl";
     repo = "knip";
     tag = "knip@${finalAttrs.version}";
-    hash = "sha256-m39MrWy+vr6lE9iwfxp3pGviBkgoWRDzdfxP25B5iqo=";
+    hash = "sha256-IJJSDW+8IaLYQvflvSHQX0nsK3RT8WGdv6WRHQzCggE=";
   };
 
   # `...` also selects the workspace packages that the cli depends on
@@ -45,7 +45,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ;
     pnpm = pnpm_11;
     fetcherVersion = 5;
-    hash = "sha256-/QjL4LcT17iC0OWdgSKMFoB4hJOflowSDJZGgWVKX+Q=";
+    hash = "sha256-HUtTHw+sn0rgH+XuwZIL7xypMP/5N5XgDzJTgdi2yeA=";
   };
 
   nativeBuildInputs = [
