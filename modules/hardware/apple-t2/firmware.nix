@@ -16,6 +16,8 @@
 
       config = lib.mkIf config.custom.apple-t2.firmware.enable {
         hardware.firmware = [ pkgs.apple-t2-firmware ];
+        # Only this host may build the firmware, see its package.
+        nix.settings.extra-system-features = pkgs.apple-t2-firmware.requiredSystemFeatures;
       };
     };
 }

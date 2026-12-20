@@ -1,6 +1,8 @@
 # Wi-Fi and Bluetooth firmware for the Broadcom chips of T2 Macs. There is no
 # free firmware and Apple does not allow redistribution, so it comes out of a
 # macOS recovery image, which only ever lands in the local store.
+# Both derivations need a system feature that only the hosts using the firmware
+# advertise, so no other machine can build what contains it, nor push it to a cache.
 # https://wiki.t2linux.org/guides/wifi-bluetooth/ (method 5)
 {
   lib,
@@ -22,6 +24,12 @@ let
     "C-4377__s-B3"
   ];
 
+  localOnly = {
+    requiredSystemFeatures = [ "apple-t2-firmware" ];
+    allowSubstitutes = false;
+    preferLocalBuild = true;
+  };
+
   macrecovery = fetchFromGitHub {
     owner = "acidanthera";
     repo = "OpenCorePkg";
@@ -35,6 +43,7 @@ let
   # https://github.com/kholia/OSX-KVM/blob/4c378a4b5e0b219783683012bec680325eb40719/fetch-macOS-v2.py#L547
   recovery = stdenvNoCC.mkDerivation {
     name = "macos-tahoe-firmware";
+    inherit (localOnly) requiredSystemFeatures allowSubstitutes preferLocalBuild;
 
     nativeBuildInputs = [
       python3
@@ -63,6 +72,7 @@ in
 stdenvNoCC.mkDerivation {
   pname = "apple-t2-firmware";
   version = "tahoe";
+  inherit (localOnly) requiredSystemFeatures allowSubstitutes preferLocalBuild;
 
   nativeBuildInputs = [ asahi-firmware ];
 
@@ -82,7 +92,7 @@ stdenvNoCC.mkDerivation {
     description = "Wi-Fi and Bluetooth firmware for Macs with an Apple T2 security chip";
     license = lib.licenses.unfree;
     platforms = lib.platforms.linux;
-    # Apple does not allow redistribution, so keep it out of CI and the cache.
+    # CI lacks the system feature, so it must not try.
     hydraPlatforms = [ ];
   };
 }
