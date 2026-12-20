@@ -9,34 +9,22 @@
 # structured json in any of the 24 official languages
 buildNpmPackage (finalAttrs: {
   pname = "eurlex";
-  version = "fulltext-2026-12-05.01-unstable-2026-12-18";
+  version = "fulltext-2026-12-05.01-unstable-2026-12-19";
 
   src = fetchFromGitHub {
     owner = "maastrichtlawtech";
     repo = "legalviz.eu";
-    rev = "a3defa1153b24e8955896c20693d63cc6922960d";
-    hash = "sha256-ARga0YCle+kLj97hom0x3mr2a7ejg6PXFI3E1Fop/vM=";
+    rev = "72738e97da02babdc4df1bbd22de2a1d8fb0e82f";
+    hash = "sha256-pqt7lezqxESRPa1EANEzKEo5eC9PKnLg4Dxk1sJ01Vc=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/backend";
 
-  npmDepsHash = "sha256-5X8muojEBPd8Kuy1TQw0b4HmpKGrwhXQ8VgckenVIJk=";
+  npmDepsHash = "sha256-KEmjvMd7IyQxQB7u8yANwpuIDrcibS0wFCZyn+zjSGo=";
 
   # the package is the api server as well as the cli, so it pulls a browser driver in
   # that neither half needs at install time
   env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
-
-  # `CACHE_DIR` and `FMX_DIR` already override the Formex cache, but their fallback is a
-  # directory next to the module, which here is the read-only store path. Only that
-  # default is replaced. A wrapper cannot supply it: makeBinaryWrapper has no `--run`,
-  # and its `--set-default` bakes the value in literally, so neither XDG_CACHE_HOME nor
-  # HOME would expand. Resolving it in node is also one process fewer at runtime.
-  # The search index path stays as upstream ships it, since it is only ever read.
-  postPatch = ''
-    substituteInPlace bin/eurlex.js \
-      --replace-fail "path.join(__dirname, '..', 'law-cache')" \
-        "path.join(process.env.XDG_CACHE_HOME || path.join(require('os').homedir(), '.cache'), 'eurlex')"
-  '';
 
   dontNpmBuild = true;
 
@@ -56,8 +44,8 @@ buildNpmPackage (finalAttrs: {
     extraArgs = [ "--version=branch" ];
   };
 
-  # the package states no version of its own, so there is nothing for
-  # versionCheckHook to match; check that the cli runs at all instead
+  # the cli reports the npm version, which differs from the release tags
+  # the package version is derived from, so check that it runs at all instead
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
@@ -72,7 +60,7 @@ buildNpmPackage (finalAttrs: {
   meta = {
     description = "Command line client for EU legislation, resolving references to CELEX and returning structured JSON";
     homepage = "https://legalviz.eu";
-    license = lib.licenses.gpl3Only;
+    license = lib.licenses.agpl3Only;
     maintainers = with lib.maintainers; [ mirkolenz ];
     mainProgram = "eurlex";
   };
