@@ -23,7 +23,7 @@ Before you scan, read how the repository sanitizes input, escapes output, and en
 Flag code that departs from these patterns, since a departure is more likely a defect than a pattern used everywhere.
 Apply these precedents unless the code proves otherwise:
 
-- Environment variables and command-line flags are trusted input.
+- Environment variables and command-line flags count as trusted input.
 - A UUID is unguessable.
 - React escapes output, except through `dangerouslySetInnerHTML`.
 - Authorization in client code is not a boundary, so its absence there is not a finding.
@@ -33,11 +33,11 @@ Apply these precedents unless the code proves otherwise:
 
 ## Tools
 
-These are installed.
+The environment provides these tools.
 Run a tool once into a shared scratch directory when several angles read it, otherwise let the agent that needs it run it.
 Produce the bill of materials once, since every angle rests on it.
 A scanner that cannot reach its database reports a clean tree rather than an error, so confirm it loaded its data.
-Record every command that was skipped or failed, since an unscanned tree proves nothing.
+Record every command that you skipped or that failed, since an unscanned tree proves nothing.
 
 ```sh
 # nix: the bill of materials the repository builds itself, when it has one
@@ -126,7 +126,7 @@ Skip an angle whose subject the target does not contain, and say so.
 
 - First-party code: each tool hit confirmed in context, then injection, deserialization, path traversal, broken authorization, unsafe memory or concurrency, and misused cryptography.
   Name the untrusted input that reaches the sink.
-- Secrets and configuration: every secret hit verified, and whether defaults ship secure.
+- Secrets and configuration: every secret hit confirmed, and whether defaults ship secure.
   A committed credential is a finding even after rotation.
 - Attack surface: exposed ports, endpoints, privileges, and trust boundaries against what the product needs.
   Authentication and authorization gaps, missing rate limits, and anything reachable before login.
