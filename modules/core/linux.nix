@@ -35,8 +35,6 @@
 
       hardware.enableAllFirmware = true;
 
-      environment.variables.BROWSER = lib.mkIf (!config.custom.features.graphical.enable) "echo";
-
       environment.systemPackages = with pkgs; [
         pciutils
         usbutils
