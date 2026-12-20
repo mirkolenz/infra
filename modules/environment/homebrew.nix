@@ -23,6 +23,7 @@
         "orbstack"
         "orion"
         "raycast"
+        "rex-app"
         "rode-central"
         "scansnap-home"
         "signal"
