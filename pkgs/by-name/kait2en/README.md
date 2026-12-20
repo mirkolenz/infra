@@ -43,7 +43,7 @@ The firmware comes from a macOS recovery image at build time, see `apple-t2-firm
 
 ## NixOS fork
 
-[KaiT2en-NixOS](https://github.com/LukeChannings/KaiT2en-NixOS) packages the same upstream in a fork, with a patched kernel and hand-written units.
+[KaiT2en-NixOS](https://github.com/kaiT2en/KaiT2en-NixOS), the official NixOS fork, packages the same upstream with a patched kernel and hand-written units.
 Its workarounds without an upstream counterpart are not carried over, such as the `cdc_ncm` rebind when the bridge link lacks carrier after boot, and the UCM and DSP rework leaving the DSP sink as the only speaker device.
 The fork's ZFS hold-back and its switch to nixpkgs' APFS driver address its own patched kernel, while this module builds the vendored APFS driver against the stock nixpkgs kernel.
 Host settings here select the hardware options directly, so the fork's model profiles are unnecessary.

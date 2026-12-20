@@ -13,7 +13,7 @@ from typing import Any, NotRequired, TypedDict
 REVIEWED = Path("pkgs/by-name/kait2en/reviewed.json")
 OUTDATED_ATTR = ".#packages.x86_64-linux.kait2en-upstream-check.outdated"
 UPSTREAM = "kaiT2en/KaiT2en-Fedora"
-FORK = "LukeChannings/KaiT2en-NixOS"
+FORK = "kaiT2en/KaiT2en-NixOS"
 # The fork's Nix code, kernel adaptations, and review notes.
 FORK_PREFIXES = (
     "nix/",

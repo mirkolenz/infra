@@ -32,7 +32,7 @@ Upstream rejects issues and pull requests it believes an AI wrote, so never open
    Extend a package's `paths` when it starts building from a file outside its `root`.
    Move the `linuxPackages_<major>_<minor>` pin in `mkKbuild.nix` once upstream targets a new kernel series, as the Fedora release under `auto-installer/targets` shows, or once nixpkgs drops the pinned series, then to the oldest one it still ships.
 
-2. Review what the [NixOS fork](https://github.com/LukeChannings/KaiT2en-NixOS) changed in its Nix layer since its reviewed revision, a second view on the same upstream.
+2. Review what the [official NixOS fork](https://github.com/kaiT2en/KaiT2en-NixOS) changed in its Nix layer since its reviewed revision, a second view on the same upstream.
 
    ```sh
    .agents/skills/kait2en/review.py fork
