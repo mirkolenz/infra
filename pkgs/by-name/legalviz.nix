@@ -4,11 +4,13 @@
   fetchFromGitHub,
   nix-update-script,
 }:
-# the cli half of legalviz.eu, which is the only command line client for EUR-Lex that
+# the cli of legalviz.eu, which is the only command line client for EUR-Lex that
 # exists: it resolves references to CELEX, downloads the Formex source and hands back
-# structured json in any of the 24 official languages
+# structured json in any of the 24 official languages.
+# Upstream publishes it to npm as a subset of the backend, but without a lockfile,
+# so it is built from the backend here, which ships `eurlex` as an alias as well.
 buildNpmPackage (finalAttrs: {
-  pname = "eurlex";
+  pname = "legalviz";
   version = "fulltext-2026-12-05.01-unstable-2026-12-19";
 
   src = fetchFromGitHub {
@@ -50,7 +52,7 @@ buildNpmPackage (finalAttrs: {
   installCheckPhase = ''
     runHook preInstallCheck
 
-    $out/bin/eurlex --help > /dev/null
+    $out/bin/legalviz --help > /dev/null
 
     runHook postInstallCheck
   '';
@@ -62,6 +64,6 @@ buildNpmPackage (finalAttrs: {
     homepage = "https://legalviz.eu";
     license = lib.licenses.agpl3Only;
     maintainers = with lib.maintainers; [ mirkolenz ];
-    mainProgram = "eurlex";
+    mainProgram = "legalviz";
   };
 })

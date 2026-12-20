@@ -12,7 +12,7 @@
     lib.mkIf config.custom.features.extras.enable {
       home.packages = with pkgs; [
         # EU law
-        eurlex
+        legalviz
         # German federal law from gesetze-im-internet.de:
         # `recht list`, `recht list <abbr>`, `recht get <abbr> <norm>`
         recht

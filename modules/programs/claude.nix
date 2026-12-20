@@ -142,7 +142,7 @@ in
             # node ships undici as the global `fetch`, which ignores http_proxy and
             # https_proxy unless this is set. The sandbox routes every connection
             # through such a proxy, so without it any node client that uses `fetch`,
-            # `eurlex` among them, fails with a bare "fetch failed".
+            # `legalviz` among them, fails with a bare "fetch failed".
             # node parses this one as a flag value and accepts only "1",
             # a boolean would render as "true" and be ignored.
             NODE_USE_ENV_PROXY = "1";

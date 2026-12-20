@@ -24,15 +24,15 @@ Run a tool once and share its output when several angles read it, otherwise let 
 Fetch a norm several angles rest on once.
 
 ```sh
-# eurlex: EU law from EUR-Lex and CELLAR.
+# legalviz: EU law from EUR-Lex and CELLAR.
 # resolve a reference to a CELEX, then fetch the act in DEU and ENG,
 # its application dates, amendments, implementing acts, and CJEU case law
-eurlex resolve "Regulation 2016/679"
-eurlex get <celex> --lang DEU
-eurlex metadata <celex>
-eurlex amendments <celex>
-eurlex implementing <celex>
-eurlex case-law <celex>
+legalviz resolve "Regulation 2016/679"
+legalviz get <celex> --lang DEU
+legalviz metadata <celex>
+legalviz amendments <celex>
+legalviz implementing <celex>
+legalviz case-law <celex>
 
 # recht: German federal law from gesetze-im-internet.de.
 # the catalogue, a table of contents, and one provision
@@ -75,7 +75,7 @@ harper-cli lint <file>
 These are pointers and not authority, so fetch before citing.
 Check a German abbreviation with `recht list`, since only the catalogue spelling resolves.
 
-### EU law, via `eurlex get <celex>`
+### EU law, via `legalviz get <celex>`
 
 - DSGVO, Regulation (EU) 2016/679, `32016R0679`
   - legal basis Art 6, processors Art 28, transfers Chapter V, rights Art 15 to 22
@@ -136,7 +136,7 @@ Guidance binds nobody, so cite the article it interprets and name the guidance a
   - edpb.europa.eu
 - BSI TR-03183, the profile a bill of materials is scored against
   - bsi.bund.de
-- CJEU judgments, through `eurlex case-law <celex>` or curia.europa.eu
+- CJEU judgments, through `legalviz case-law <celex>` or curia.europa.eu
 
 ## Angles
 
