@@ -122,10 +122,11 @@ in
     RestrictNetworkInterfaces = interface;
   };
 
-  # What the daemons reading the input devices through libinput add.
+  # What the daemons reading the input devices through libinput add, which
+  # opens them read-write.
   input = {
     PrivateDevices = false;
-    DeviceAllow = [ "char-input r" ];
+    DeviceAllow = [ "char-input rw" ];
   };
 
   # What AirShare's root helpers add, which set up interfaces through
