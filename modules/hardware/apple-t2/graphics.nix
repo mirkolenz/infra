@@ -85,13 +85,16 @@
           systemd.services.apple-t2-gpu = {
             description = "Select the GPU driving the panel";
             wantedBy = [ "multi-user.target" ];
-            serviceConfig = pkgs.kait2en.sandbox.settings "system" {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              ExecStart = lib.getExe setBootGpu;
-              ReadWritePaths = [ (dirOf prefs) ];
-              CapabilityBoundingSet = [ "CAP_LINUX_IMMUTABLE" ];
-            };
+            serviceConfig = pkgs.kait2en.sandbox.settings "system" (
+              pkgs.kait2en.sandbox.noSockets
+              // {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                ExecStart = lib.getExe setBootGpu;
+                ReadWritePaths = [ (dirOf prefs) ];
+                CapabilityBoundingSet = [ "CAP_LINUX_IMMUTABLE" ];
+              }
+            );
           };
         })
 

@@ -35,6 +35,8 @@ The user units cannot be filtered by address, so they only get the Unix and netl
 The D-Bus policies of AirShare's root helpers only admit the group `kait2en-airshare`, and Power Explorer's root helper asks for an admin password.
 The T2's link is named `t2bridge`, and the firewall lets only root, which every daemon on it runs as, send over it.
 The daemons that only write sysfs attributes run as dynamic users instead of root, with a group that udev opens exactly those attributes to.
+The keyboard backlight daemon runs as a dynamic user in the `input` group, since UPower and logind serve any user.
+System units without capabilities run in a user namespace, and those that open no sockets cannot create any.
 The Touch Bar daemon runs as a system unit with the user's identity, so that it alone holds the group that reads the keyboard and types through uinput, which upstream's user unit puts the user in.
 Touch ID makes its root daemon and bridgeOS part of authentication, since fprintd grants login and sudo on the match they report.
 The IOMMU isolates the DMA of every internal device but the T2, which already sees the storage it encrypts, unless `custom.apple-t2.iommu.passthrough` restores upstream's global passthrough.

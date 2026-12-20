@@ -1,6 +1,6 @@
 # The keyboard backlight idle timeout, which upstream installs on every T2
-# MacBook. See `pkgs/by-name/kait2en/kbd-backlight.nix`. It runs as root and
-# reads every input event, though only to time the idle.
+# MacBook. See `pkgs/by-name/kait2en/kbd-backlight.nix`. It reads every input
+# event, though only to time the idle, as a dynamic user in the `input` group.
 {
   flake.modules.nixos.apple-t2 =
     {

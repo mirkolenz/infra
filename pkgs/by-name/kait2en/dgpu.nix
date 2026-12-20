@@ -11,7 +11,10 @@
 }:
 let
   script = "apps/t2-dgpu-control/contrib/t2-dgpu-control-helper";
-  switcheroo.ReadWritePaths = [ "/sys/kernel/debug/vgaswitcheroo" ];
+  # Optional, so the helper reports a missing interface itself.
+  switcheroo = kait2en.sandbox.noSockets // {
+    ReadWritePaths = [ "-/sys/kernel/debug/vgaswitcheroo" ];
+  };
 in
 kait2en.mkScript {
   pname = "kait2en-dgpu";

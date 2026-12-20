@@ -60,7 +60,13 @@ let
       RestrictAddressFamilies = [ "AF_UNIX" ];
     };
 
+    # Without the calls changing identities, capabilities, modules or the
+    # clock, and those changing scheduling or resource limits.
     system = user // {
+      SystemCallFilter = user.SystemCallFilter ++ [
+        "~@privileged"
+        "~@resources"
+      ];
       Slice = "${slice}.slice";
       IPAddressDeny = "any";
       PrivateNetwork = true;
@@ -75,7 +81,9 @@ let
       ProtectKernelModules = true;
       ProtectKernelTunables = true;
       ProtectControlGroups = true;
+      ProtectClock = true;
       ProtectProc = "invisible";
+      ProcSubset = "pid";
       UMask = "0077";
     };
   };
@@ -88,12 +96,27 @@ let
       name: value: if lib.isList value then base.${name} or [ ] ++ value else value
     ) overrides;
 
-  # The settings of a unit of `kind`, `system` or `user`.
+  # The settings of a unit of `kind`, `system` or `user`. System units
+  # without capabilities run in a user namespace, which would strip those of
+  # the others.
   settings =
     kind: overrides:
+    let
+      merged = merge defaults.${kind} overrides;
+    in
     lib.mapAttrs (_: value: if lib.isList value then [ "" ] ++ value else value) (
-      merge defaults.${kind} overrides
+      lib.optionalAttrs (kind == "system") { PrivateUsers = merged.CapabilityBoundingSet == [ ]; }
+      // merged
     );
+
+  # A user named after the unit in `group`. The empty `User` and `Group` drop
+  # upstream's root.
+  dynamicUser = group: {
+    DynamicUser = true;
+    User = "";
+    Group = "";
+    SupplementaryGroups = [ group ];
+  };
 
   dropIn =
     kind: overrides:
@@ -108,11 +131,14 @@ in
     interface
     busGroup
     settings
+    dynamicUser
     ;
 
   # What the daemons on the T2's link add, IPv6 to it alone and netlink for the
-  # neighbour lookup. Discovery pings all nodes first.
+  # neighbour lookup. Discovery pings all nodes first, after reading the link's
+  # addresses from `/proc/net`.
   bridge = {
+    ProcSubset = "all";
     PrivateNetwork = false;
     RestrictAddressFamilies = [
       "AF_INET6"
@@ -122,6 +148,9 @@ in
     RestrictNetworkInterfaces = interface;
   };
 
+  # What the units add that open no sockets at all.
+  noSockets.RestrictAddressFamilies = "none";
+
   # What the daemons reading the input devices through libinput add, which
   # opens them read-write.
   input = {
@@ -130,8 +159,10 @@ in
   };
 
   # What AirShare's root helpers add, which set up interfaces through
-  # NetworkManager, `ip` and nl80211.
+  # NetworkManager, `ip` and nl80211, and read the hostname and write the
+  # interface's IPv6 settings under `/proc/sys`.
   airshare = {
+    ProcSubset = "all";
     PrivateNetwork = false;
     RestrictAddressFamilies = [
       "AF_INET"
@@ -142,20 +173,12 @@ in
       "CAP_NET_ADMIN"
       "CAP_NET_RAW"
     ];
-    ProtectSystem = "full";
     ReadWritePaths = [ "/proc/sys/net" ];
   };
 
   # What the units add that write the devices `installGrants` opens to `group`.
-  # Without root, file permissions alone decide what they write. The empty
-  # `User` and `Group` drop upstream's root for a user named after the unit.
-  sysfs = group: {
-    DynamicUser = true;
-    User = "";
-    Group = "";
-    SupplementaryGroups = [ group ];
-    ProtectKernelTunables = false;
-  };
+  # Without root, file permissions alone decide what they write.
+  sysfs = group: dynamicUser group // { ProtectKernelTunables = false; };
 
   # Installs udev rules opening devices to `group`, their node if they have one
   # and the `attributes`, which may be globs, on the `action` of the devices

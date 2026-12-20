@@ -39,7 +39,7 @@ kait2en.mkService {
   # It loads the AVE drivers itself, and serves its CLI on a socket directly
   # under `/run`.
   units.system."kait2en-t2-remote.service" = kait2en.sandbox.bridge // {
-    ProtectSystem = "full";
+    ReadWritePaths = [ "/run" ];
     ProtectKernelModules = false;
     CapabilityBoundingSet = [
       "CAP_NET_RAW"

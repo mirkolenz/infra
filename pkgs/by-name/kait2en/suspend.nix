@@ -57,7 +57,9 @@ kait2en.mkScript {
   '';
 
   # It unloads and loads the Wi-Fi driver, and keeps which in its state.
-  units.system."kait2en-suspend.service" = {
+  units.system."kait2en-suspend.service" = kait2en.sandbox.noSockets // {
+    # modprobe reads the driver's options from `/proc/cmdline`.
+    ProcSubset = "all";
     ProtectKernelModules = false;
     CapabilityBoundingSet = [ "CAP_SYS_MODULE" ];
     SystemCallFilter = [ "@module" ];

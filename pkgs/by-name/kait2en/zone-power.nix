@@ -49,6 +49,8 @@ kait2en.mkGtkApp {
     }
   ];
 
+  units.system."t2-zonepowerd.service" = kait2en.sandbox.noSockets;
+
   meta = {
     description = "Apple T2 SMC power limit daemon";
     mainProgram = "t2-zonepower-gtk";

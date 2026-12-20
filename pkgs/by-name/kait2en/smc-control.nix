@@ -34,7 +34,9 @@ kait2en.mkGtkApp {
     }
   ];
 
-  units.system."t2-smc-gaugingd.service".StateDirectory = "t2-smc-control";
+  units.system."t2-smc-gaugingd.service" = kait2en.sandbox.noSockets // {
+    StateDirectory = "t2-smc-control";
+  };
 
   meta = {
     description = "Apple T2 SMC sensor and battery viewer";

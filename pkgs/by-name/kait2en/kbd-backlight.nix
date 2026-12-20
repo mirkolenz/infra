@@ -25,11 +25,15 @@ kait2en.mkService {
     udev
   ];
 
-  # It reads the input devices through libinput and talks to UPower.
-  units.system."t2-kbd-backlight.service" = kait2en.sandbox.input // {
-    PrivateNetwork = false;
-    RestrictAddressFamilies = [ "AF_NETLINK" ];
-  };
+  # It reads the input devices through libinput and talks to UPower and
+  # logind, which both serve any user.
+  units.system."t2-kbd-backlight.service" =
+    kait2en.sandbox.input
+    // kait2en.sandbox.dynamicUser "input"
+    // {
+      PrivateNetwork = false;
+      RestrictAddressFamilies = [ "AF_NETLINK" ];
+    };
 
   meta = {
     description = "Keyboard backlight idle timeout for Apple T2 MacBooks";
