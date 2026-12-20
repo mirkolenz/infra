@@ -97,6 +97,8 @@ in
       '';
       # Interactive shells only, sshd runs the rc through `fish -c`,
       # where session variables would already hide the fresh socket.
+      # This also replaces the socket Rex gives its terminals, which needs `rex forward ssh-agent`,
+      # while the link follows the agent that the Rex app forwards over ssh:// by itself.
       programs.fish.interactiveShellInit = "set -gx SSH_AUTH_SOCK ${agentLink}";
       programs.bash.initExtra = "export SSH_AUTH_SOCK=${agentLink}";
       programs.zsh.initContent = "export SSH_AUTH_SOCK=${agentLink}";
