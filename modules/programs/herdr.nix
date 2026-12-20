@@ -8,11 +8,6 @@
     }:
     let
       inherit (config.programs.herdr) plugins;
-      inherit (config.xdg.userDirs) projects;
-      private = config.custom.privateProjects;
-      # Repositories are checked out as <owner>/<repo>, putting `.git` three levels below each root.
-      # The picker shows that many levels of each path, so private ones stand out.
-      depth = toString 3;
 
       popup = {
         type = "popup";
@@ -26,14 +21,12 @@
         name = "herdr-project-picker";
         runtimeInputs = [
           config.programs.herdr.package
-          pkgs.fd
+          config.custom.commands.list-projects
           pkgs.fzf
         ];
         text = ''
           repo=$(
-            fd --hidden --no-ignore --type d --max-depth ${depth} --glob .git --format '{//}' \
-              "${projects}" "${private}" \
-              | fzf --prompt 'project> ' --delimiter / --with-nth -${depth}..
+            list-projects | fzf --prompt 'project> ' --delimiter '\t' --with-nth 2 --accept-nth 1
           ) || exit 0
 
           herdr worktree open --cwd "$repo" --path "$repo" --focus
@@ -66,32 +59,6 @@
           ) || exit 0
 
           herdr tab focus "$tab_id" >/dev/null
-        '';
-      };
-
-      # Runs in a temporary zoomed pane rather than a popup, since popups are session-modal
-      # and cannot be hidden to interact with the agent while the draft is open.
-      promptEditor = pkgs.writeShellApplication {
-        name = "herdr-prompt-editor";
-        runtimeInputs = [
-          config.programs.herdr.package
-          pkgs.coreutils
-          config.programs.micro.package
-        ];
-        text = ''
-          target="''${HERDR_ACTIVE_PANE_ID:?no active pane to send the prompt to}"
-          draft="$(mktemp --suffix .md)"
-          trap 'rm -f -- "$draft"' EXIT
-
-          micro "$draft"
-          prompt="$(<"$draft")"
-
-          [[ -n "''${prompt//[[:space:]]/}" ]] || exit 0
-
-          if ! herdr agent prompt "$target" "$prompt"; then
-            read -rp "Sending failed, press enter to discard the draft."
-            exit 1
-          fi
         '';
       };
     in
@@ -173,10 +140,13 @@
                   description = "switch to a tab in any workspace";
                 }
               )
+              # A temporary zoomed pane rather than a popup, since popups are session-modal
+              # and cannot be hidden to interact with the agent while the draft is open.
               {
                 key = "prefix+ctrl+e";
                 type = "pane";
-                command = lib.getExe promptEditor;
+                # Runs through `sh -c`, which expands the pane variable.
+                command = "${lib.getExe config.custom.commands.prompt-editor} ${lib.getExe config.programs.herdr.package} agent prompt \"$HERDR_ACTIVE_PANE_ID\"";
                 description = "draft a prompt for the focused agent";
               }
             ];
