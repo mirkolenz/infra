@@ -1,9 +1,12 @@
 { config, lib, ... }:
+let
+  inherit (config.flake.modules) darwin;
+in
 {
   configurations.darwin.mirkos-macbook = {
     system = "aarch64-darwin";
     module = {
-      imports = [ config.flake.modules.darwin.default ];
+      imports = [ darwin.default ];
 
       custom.user.login = "mlenz";
       users.users.mlenz = {

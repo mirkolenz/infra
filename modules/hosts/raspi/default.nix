@@ -1,15 +1,15 @@
 { config, ... }:
 let
-  inherit (config.flake) modules;
+  inherit (config.flake.modules) nixos;
 in
 {
   configurations.nixos.raspi = {
     system = "aarch64-linux";
     module = {
       imports = [
-        modules.nixos.default
-        modules.nixos.low-end
-        modules.nixos.tailscale-exit-node
+        nixos.default
+        nixos.low-end
+        nixos.tailscale-exit-node
       ];
 
       custom.user.login = "mlenz";
