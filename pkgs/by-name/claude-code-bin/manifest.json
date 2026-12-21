@@ -1,17 +1,17 @@
 {
-  "version": "2.1.353",
+  "version": "2.1.354",
   "platforms": {
     "darwin-arm64": {
       "binary": "claude.zst",
-      "checksum": "18ad07e85cb99016d24ea1de1b1c43c7db86621d554fe25fe4d1326a7ee5f9d8"
+      "checksum": "a1b0784bb7e33f44664f9d5017838ccd266b2d63264b9087eb4b24e790a58ec0"
     },
     "linux-arm64": {
       "binary": "claude.zst",
-      "checksum": "936c94327bf4a5adfdb073941fd44312425f7456a33b165c7ad8043f5cbe7763"
+      "checksum": "c7b5fbd26effa3ae3de5dfd302e590cba4e4fc334869b5010550899d2440512c"
     },
     "linux-x64": {
       "binary": "claude.zst",
-      "checksum": "95c3acaccb362875218c36a2bb9f8f3019a7b92298f9bedbbcfc1bc4fa561bb2"
+      "checksum": "0c55b4b22dc71e21a9083c3850a413c9659d820ef7fd56dd3faaacd463317b3b"
     }
   }
 }
