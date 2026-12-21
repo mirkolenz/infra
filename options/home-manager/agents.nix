@@ -242,7 +242,7 @@ in
               aliases = mkOption {
                 type = with types; attrsOf str;
                 default = { };
-                example.opus = "claude-opus-5-5";
+                example.opus = "claude-opus-5-6";
                 description = ''
                   Models by alias, each run through a shell alias per launcher passing `--model`,
                   named `<alias>-<installation>` for the launcher of an installation and `<alias>` otherwise.

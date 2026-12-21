@@ -193,8 +193,8 @@ in
           # https://code.claude.com/docs/en/model-config
           aliases = {
             fable = "claude-fable-5-2";
-            opus = "claude-opus-5-5";
-            sonnet = "claude-sonnet-5-5";
+            opus = "claude-opus-5-6";
+            sonnet = "claude-sonnet-5-6";
             haiku = "claude-haiku-5-5";
           };
           addDirFlag = "--add-dir";
