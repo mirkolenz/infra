@@ -11,13 +11,13 @@
 # so it is built from the backend here, which ships `eurlex` as an alias as well.
 buildNpmPackage (finalAttrs: {
   pname = "legalviz";
-  version = "fulltext-2026-12-05.01-unstable-2026-12-20";
+  version = "fulltext-2026-12-05.01-unstable-2026-12-22";
 
   src = fetchFromGitHub {
     owner = "maastrichtlawtech";
     repo = "legalviz.eu";
-    rev = "30db2fe16135e667d112b3838f6838f4c17b0385";
-    hash = "sha256-w2S9zY66rQUGUAertOlDBcvpaiuJWoXdEAoKBvhHBpA=";
+    rev = "3b3c6a592bd06fcfc47a0c56ba6038d7520caa5d";
+    hash = "sha256-XG3KD3tVaJPIls4817WSlOfzF3ys4JEWdrURvIuMpyY=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/backend";
