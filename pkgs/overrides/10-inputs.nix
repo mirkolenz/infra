@@ -42,10 +42,6 @@ lib.genAttrs [
   "opnix"
 ] (name: (overlay name).${name})
 // {
-  # a separate attribute, since replacing `neovim-unwrapped` rebuilds every vim plugin,
-  # whose require check runs it
-  neovim-nightly = (overlay "neovim-nightly-overlay").neovim-unwrapped;
-
   inherit disko;
   # the final disko with its other program as main one for `nix run`,
   # merged by hand since `lib.addMetaAttrs` would rebuild it

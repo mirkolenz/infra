@@ -12,7 +12,6 @@
         (inputs.import-tree ../../options/nixvim)
       ];
 
-      package = pkgs.neovim-nightly;
       viAlias = true;
       vimAlias = true;
       # the man page renders every nixvim option, the largest single cost of the build
