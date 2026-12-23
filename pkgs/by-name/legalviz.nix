@@ -11,18 +11,18 @@
 # so it is built from the backend here, which ships `eurlex` as an alias as well.
 buildNpmPackage (finalAttrs: {
   pname = "legalviz";
-  version = "fulltext-2026-12-05.01-unstable-2026-12-22";
+  version = "fulltext-2026-12-05.01-unstable-2026-12-23";
 
   src = fetchFromGitHub {
     owner = "maastrichtlawtech";
     repo = "legalviz.eu";
-    rev = "3b3c6a592bd06fcfc47a0c56ba6038d7520caa5d";
-    hash = "sha256-XG3KD3tVaJPIls4817WSlOfzF3ys4JEWdrURvIuMpyY=";
+    rev = "7dfed3f8c0f2ea09551d028f3113ef8cc178e63a";
+    hash = "sha256-3f0sWLtWFb+rCTveMmhe570JTsqpr8FWpdl9otJSh1Y=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/backend";
 
-  npmDepsHash = "sha256-KEmjvMd7IyQxQB7u8yANwpuIDrcibS0wFCZyn+zjSGo=";
+  npmDepsHash = "sha256-KyG8dwMTDerSYETwTRABSQc1i0NiIazH+6CcOCoN1R0=";
 
   # the package is the api server as well as the cli, so it pulls a browser driver in
   # that neither half needs at install time
