@@ -1,5 +1,5 @@
 # Option + builder for nixvimConfigurations. Variants register
-# `configurations.nixvim.<name>.module` (see modules/flake/nixvim.nix). Each one is
+# `configurations.nixvim.<name>.module` (see modules/nixvim/default.nix). Each one is
 # evaluated once per system in `perSystem` and becomes `packages.nixvim-<name>`,
 # shared by every home through `withSystem` (see modules/programs/neovim.nix).
 {
