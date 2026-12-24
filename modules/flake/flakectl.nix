@@ -20,17 +20,22 @@ let
             int
             str
           ]);
-        default = { };
-        description = "Persistent GNU-style flags of flakectl, the default app, besides `--flake`.";
+        description = "Persistent GNU-style flags of flakectl, the default app.";
       };
 
-      config.perSystem =
-        { pkgs, system, ... }:
-        {
-          _module.args.pkgs = lib.mkDefault infraPackages.${system};
-          legacyPackages = pkgs;
-          apps.default.program = pkgs.flakectl.withFlags ({ flake = self.outPath; } // config.flakectl.flags);
-        };
+      config = {
+        flakectl.flags.flake = lib.mkDefault self.outPath;
+        perSystem =
+          { pkgs, system, ... }:
+          {
+            _module.args.pkgs = lib.mkDefault infraPackages.${system};
+            legacyPackages = pkgs;
+            apps.default.program = pkgs.writeShellScriptBin "flakectl" ''
+              exec ${lib.getExe pkgs.flakectl} \
+                ${lib.cli.toCommandLineShellGNU { } config.flakectl.flags} "$@"
+            '';
+          };
+      };
     };
 in
 {

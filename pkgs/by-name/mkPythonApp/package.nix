@@ -4,7 +4,6 @@
   python3Minimal,
   infra-apps,
   runCommand,
-  writers,
   lndir,
   removeReferencesTo,
   makeBinaryWrapper,
@@ -66,6 +65,7 @@ let
       runtimeInputs ? [ ],
       # GNU-style flags passed before the arguments of every invocation, e.g. paths of files
       flags ? { },
+      config ? null,
       # arguments passed after the flags and before those of every invocation, e.g. `--`
       leadingArgs ? [ ],
       # whether people run the app themselves, which installs its man page and shell completions
@@ -73,8 +73,6 @@ let
       passthru ? { },
     }@args:
     let
-      # the app with further persistent flags, e.g. `flakectl.withFlags { flake = "..."; }`
-      withFlags = extraFlags: mkPythonApp (args // { flags = flags // extraFlags; });
       # the `module:function` of the script
       entry = lib.splitString ":" infra-apps.scripts.${script};
       module = lib.head entry;
@@ -88,15 +86,15 @@ let
       docsEnv = python.withPackages (_: [ argparse-manpage ] ++ libraries);
       register =
         shell: "${lib.getExe' argcomplete "register-python-argcomplete"} --shell ${shell} ${pname}";
+      launcher = "libexec/${pname}";
       # The interpreter runs as a copy named after the app, which the OS shows for its process,
       # a symlink would show the name of its target. It finds its libraries through `lib`.
       # It lives in a derivation of its own, which keeps the wrapper free of references to its own
-      # output, whose hash rewriting makes the code signature of the wrapper non-reproducible,
-      # and does not depend on the flags, so the variants of `withFlags` share it.
+      # output, whose hash rewriting makes the code signature of the wrapper non-reproducible.
       unwrapped =
         runCommand "${pname}-unwrapped"
           {
-            nativeBuildInputs = [ installShellFiles ];
+            nativeBuildInputs = lib.optional interactive installShellFiles;
             disallowedReferences = [ python ];
           }
           (
@@ -104,11 +102,16 @@ let
               install -Dm755 ${python3Minimal.interpreter} $out/bin/${pname}
               ln -s ${runtime extra libraries}/lib $out/lib
               mkdir -p $out/libexec
-              cat > $out/libexec/${pname} <<'PY'
+              cat > $out/${launcher} <<'PY'
               from ${module} import ${function}
 
               ${function}()
               PY
+            ''
+            + lib.optionalString (config != null) ''
+              cat > $out/${launcher}.json <<'JSON'
+              ${lib.toJSON config}
+              JSON
             ''
             + lib.optionalString interactive ''
               ${lib.getExe' docsEnv "argparse-manpage"} --module ${module} --function parser \
@@ -121,10 +124,12 @@ let
                 --zsh <(${register "zsh"})
             ''
           );
+      appFlags =
+        flags // lib.optionalAttrs (config != null) { config = "${unwrapped}/${launcher}.json"; };
       wrapperArgs = [
         "--add-flags"
         # without user site-packages, and without the directory of the launcher on `sys.path`
-        "-sP ${unwrapped}/libexec/${pname}"
+        "-sP ${unwrapped}/${launcher}"
       ]
       ++ lib.optionals (runtimeInputs != [ ]) [
         "--prefix"
@@ -135,16 +140,16 @@ let
       ++ lib.concatMap (arg: [
         "--add-flag"
         arg
-      ]) (lib.cli.toCommandLineGNU { } flags ++ leadingArgs);
+      ]) (lib.cli.toCommandLineGNU { } appFlags ++ leadingArgs);
     in
     runCommand pname
       {
         nativeBuildInputs = [ makeBinaryWrapper ];
 
         passthru = {
-          inherit unwrapped withFlags;
+          inherit unwrapped;
           # the app with a JSON file of the value as `--config`
-          withConfig = value: withFlags { config = writers.writeJSON "${pname}.json" value; };
+          withConfig = config: mkPythonApp (args // { inherit config; });
           # the app under another name, e.g. that of the agent it launches
           withName = name: mkPythonApp (args // { pname = name; });
         }
