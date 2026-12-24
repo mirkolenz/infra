@@ -1,7 +1,6 @@
 { lib, ... }:
 {
   flakectl.flags = {
-    build-path = "checks";
     hash-path = "custom.hashedPackages";
     update-path = "custom.flattenedPackages";
   };

@@ -128,7 +128,7 @@ class Config:
 
     flake: str
     impure_attr: str | None
-    build_path: str | None
+    build_path: str
     hash_path: str | None
     update_path: str | None
     cache: str | None
@@ -643,17 +643,13 @@ def check_build(
 ) -> None:
     """Build the CI targets of the current system that no binary cache holds.
 
-    `path` holds the targets per system, like `checks`, so that `cache gc`
-    finds what every system pushed under the same path.
+    `--path` overrides the build path for this invocation only.
 
     Extra arguments go to nix-fast-build, which builds each target as soon as it
     has evaluated. Its nix-eval-jobs workers are bounded as in `check flake`,
     which evaluates everything else.
     """
     path = path or cfg.build_path
-
-    if not path:
-        raise Error("Specify --path or set --build-path.")
 
     system = run("nix", "config", "show", "system", capture=True).strip()
 
@@ -711,8 +707,8 @@ def cache_gc(
     being uploaded.
     """
 
-    if not cfg.cache or not cfg.build_path:
-        raise Error("Specify --cache and --build-path.")
+    if not cfg.cache:
+        raise Error("Specify --cache.")
 
     store = s3_store(cfg.cache)
     cutoff = datetime.now(UTC) - timedelta(days=keep_days)
@@ -1202,9 +1198,11 @@ def update_pkgs(cfg: Config, package: str | None, dry_run: bool) -> None:
 
 
 def update_all(cfg: Config, dry_run: bool) -> None:
-    """Run `update deps` then `update pkgs` in sequence, committing the updates."""
+    """Run `update deps`, then `update pkgs` if `--update-path` is set."""
     update_deps(cfg, dry_run=dry_run)
-    update_pkgs(cfg, package=None, dry_run=dry_run)
+
+    if cfg.update_path is not None:
+        update_pkgs(cfg, package=None, dry_run=dry_run)
 
 
 HELP = "Show this message and exit."
@@ -1231,7 +1229,11 @@ def parser() -> argparse.ArgumentParser:
     parser.add_argument("--help", action="help", help=HELP)
     parser.add_argument("--flake", default=".", help="The flake to act on.")
     parser.add_argument("--impure-attr")
-    parser.add_argument("--build-path")
+    parser.add_argument(
+        "--build-path",
+        default="checks",
+        help="Flake output for check build and cache gc.",
+    )
     parser.add_argument("--hash-path")
     parser.add_argument("--update-path")
     parser.add_argument("--cache")
