@@ -12,7 +12,7 @@ let
   cfg = config.services.restic.backups;
 
   nixosOption =
-    (import "${pkgs.path}/nixos/modules/services/backup/restic.nix" {
+    (import (pkgs.path + "/nixos/modules/services/backup/restic.nix") {
       inherit config lib pkgs;
       # only types timerConfig, which darwin ignores
       utils.systemdUtils.unitOptions.unitOption = lib.types.anything;

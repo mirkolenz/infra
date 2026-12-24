@@ -46,7 +46,7 @@ let
 
   # The units to score with their drop-ins, as `nixos/modules/system/boot/systemd.nix` generates them,
   # since all units of a host would build most of its system.
-  utils = import "${pkgs.path}/nixos/lib/utils.nix" { inherit lib config pkgs; };
+  utils = import (pkgs.path + "/nixos/lib/utils.nix") { inherit lib config pkgs; };
   unitTree = utils.systemdUtils.lib.generateUnits {
     type = "system";
     units = lib.filterAttrs (

@@ -74,7 +74,7 @@ in
     virtualHosts = lib.mkOption {
       type = types.attrsOf (
         types.submodule (
-          import "${pkgs.path}/nixos/modules/services/web-servers/caddy/vhost-options.nix" { inherit cfg; }
+          import (pkgs.path + "/nixos/modules/services/web-servers/caddy/vhost-options.nix") { inherit cfg; }
         )
       );
       default = { };
