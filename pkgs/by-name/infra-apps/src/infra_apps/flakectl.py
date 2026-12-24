@@ -275,7 +275,7 @@ def rebuild(
     elif kernel == "darwin":
         builder, attr = "darwin-rebuild", "darwinConfigurations"
     else:
-        builder, attr = "nixos-rebuild-ng", "nixosConfigurations"
+        builder, attr = "nixos-rebuild", "nixosConfigurations"
 
     run_flake_tool(
         cfg, extra_args, builder, name, operation, *impure_flags(cfg, attr, name)
@@ -304,7 +304,7 @@ def deploy(
     Evaluates locally, then builds and activates on the host through sudo,
     which pam_rssh authenticates by the forwarded agent. Building there needs
     no trusted user on the host, which copying a local build would. Extra
-    arguments go to nixos-rebuild-ng, e.g. `--build-host localhost` to build
+    arguments go to nixos-rebuild, e.g. `--build-host localhost` to build
     locally or `--ask-sudo-password` for a host without pam_rssh.
     """
     host = host or machine
@@ -314,7 +314,7 @@ def deploy(
     run_flake_tool(
         cfg,
         extra_args,
-        "nixos-rebuild-ng",
+        "nixos-rebuild",
         machine,
         operation,
         "--target-host",

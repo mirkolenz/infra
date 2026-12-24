@@ -1,7 +1,14 @@
 final: prev:
 let
   inherit (prev) lib;
+  inherit (final) rewrapPython;
   nix = final.inputs.determinate.inputs.nix.packages.${prev.stdenv.hostPlatform.system}.default;
+
+  determinate = {
+    nix = final.determinate-nix;
+  };
+  rewrapWithDeterminate = args: rewrapPython (args // { runtimeOverrides = determinate; });
+  upstreamJobs = { inherit (prev) nix-eval-jobs; };
 in
 {
   # the one package taken from a flake's own package set, to keep Determinate's binary cache.
@@ -16,17 +23,44 @@ in
       hydraPlatforms = [ ];
     };
   };
-}
-# Tools that run upstream Nix warn about every setting of Determinate's nix.conf
-# that upstream does not know, so they get determinate-nix instead.
-// lib.genAttrs [
-  "disko"
-  "nix-update"
-  "nixos-rebuild-ng"
-  "nixpkgs-review"
-  "nurl"
-] (name: prev.${name}.override { nix = final.determinate-nix; })
-// {
+
+  disko = prev.disko.override determinate;
+
+  nixos-rebuild = rewrapWithDeterminate { package = prev.nixos-rebuild; };
+  nixpkgs-review = rewrapWithDeterminate {
+    package = prev.nixpkgs-review;
+    upstreamOverrides = upstreamJobs;
+  };
+  nix-update = rewrapWithDeterminate {
+    package = prev.nix-update;
+    upstreamOverrides.nixpkgs-review = prev.nixpkgs-review.override upstreamJobs;
+  };
+  # nix-fast-build gets Nix from nix-eval-jobs and otherwise resolves cachix via the registry.
+  nix-fast-build = rewrapPython {
+    package = prev.nix-fast-build;
+    upstreamOverrides = upstreamJobs;
+    extraPackages = [ final.cachix ];
+  };
+
+  # Only the wrapper needs a different Nix. Reuse the compiled Rust binary.
+  nurl =
+    final.runCommand prev.nurl.name
+      {
+        inherit (prev.nurl) meta pname version;
+        nativeBuildInputs = [ final.makeBinaryWrapper ];
+      }
+      ''
+        makeBinaryWrapper ${prev.nurl}/bin/.nurl-wrapped "$out/bin/nurl" \
+          --prefix PATH : ${
+            lib.makeBinPath [
+              final.gitMinimal
+              final.mercurial
+              final.determinate-nix
+            ]
+          }
+        ln -s ${prev.nurl}/share "$out/share"
+      '';
+
   # nix-eval-jobs stays on upstream Nix with its warnings filtered.
   # Determinate's fork is not cached and warns as well, about the settings only its CLI knows.
   # nix-fast-build runs `nix-eval-jobs.nix`.
