@@ -8,6 +8,7 @@ let
   overlay = input: inputs.${input}.overlays.default final prev;
 
   disko = final.callPackage "${inputs.disko}/package.nix" {
+    path = inputs.nixpkgs.outPath;
     diskoVersion = (import "${inputs.disko}/version.nix").version;
   };
 
