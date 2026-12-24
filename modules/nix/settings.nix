@@ -24,9 +24,8 @@ let
     use-xdg-base-directories = true;
     warn-dirty = false;
   };
-  # Daemon-level settings layered on top for the nixos and darwin system configs.
-  # Caches an untrusted client may enable through a flake's nixConfig, which picks them per flake.
-  sharedSettings = unprivilegedSettings // {
+  daemonSettings = unprivilegedSettings // {
+    # Caches an untrusted client may enable through a flake's nixConfig.
     trusted-substituters = [
       "https://mirkolenz.cachix.org"
       "https://install.determinate.systems"
@@ -44,27 +43,28 @@ let
     # Hard-links at build time, the only mechanism that also works on darwin,
     # where determinate-nixd runs the daemon and nix.optimise is unavailable.
     auto-optimise-store = true;
-    download-buffer-size = 1000 * 1000 * 1000; # 1 GB
+    download-buffer-size = 64 * 1024 * 1024; # 64 MiB per transfer
+    # Only trusted users can set log-lines, see https://github.com/NixOS/nix/issues/13399
     log-lines = 200;
   };
 in
 {
-  flake.modules.nixos.base.nix.settings = sharedSettings // {
-    allowed-users = [ "@wheel" ];
-    sandbox = true;
-  };
+  flake.modules = {
+    nixos.base.nix.settings = daemonSettings // {
+      allowed-users = [ "@wheel" ];
+      sandbox = true;
+    };
 
-  # The live system runs as root, so the daemon-level settings apply as well.
-  flake.modules.nixos.installer.nix.settings = sharedSettings;
+    nixos.installer.nix.settings = daemonSettings;
 
-  flake.modules.darwin.base.determinateNix.customSettings = sharedSettings // {
-    allowed-users = [ "@admin" ];
-    # `__noChroot` opts out the derivations of `pkgs/sandbox.nix`
-    sandbox = "relaxed";
-  };
+    darwin.base.determinateNix.customSettings = daemonSettings // {
+      allowed-users = [ "@admin" ];
+      # `__noChroot` opts out the derivations of `pkgs/sandbox.nix`
+      sandbox = "relaxed";
+    };
 
-  flake.modules.homeManager.standalone.nix.settings = unprivilegedSettings // {
-    bash-prompt-prefix = "(nix:$name)\\040";
-    # log-lines = 200; # https://github.com/nixos/nix/issues/13399
+    homeManager.standalone.nix.settings = unprivilegedSettings // {
+      bash-prompt-prefix = "(nix:$name)\\040";
+    };
   };
 }
