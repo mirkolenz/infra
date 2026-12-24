@@ -67,40 +67,29 @@ UPDATE_SCRIPTS = str(Path(__file__).with_name("update_scripts.nix"))
 # Whether CI builds a derivation, following Hydra's `meta.hydraPlatforms`. The
 # flake's `lib.isHydraTarget` splits `checks` by the same rule. Only `system` and
 # `meta` are read, so a derivation that is not built is not forced either.
-IS_HYDRA_TARGET = (
-    "drv: builtins.elem drv.system (drv.meta.hydraPlatforms or [ drv.system ])"
-)
-
-# The attributes of `set` whose value satisfies `pred`.
-FILTER_ATTRS = (
-    "pred: set: builtins.removeAttrs set"
-    " (builtins.filter (name: !pred set.${name}) (builtins.attrNames set))"
-)
-
-# `check build`: the targets of one system's `checks` that CI builds.
-BUILD_SELECT = f"""
+BUILD_SELECT = """
+checks:
 let
-  isHydraTarget = {IS_HYDRA_TARGET};
-  filterAttrs = {FILTER_ATTRS};
+  isHydraTarget = drv: builtins.elem drv.system (drv.meta.hydraPlatforms or [ drv.system ]);
+  skip = name: !isHydraTarget checks.${name};
 in
-filterAttrs isHydraTarget
+builtins.removeAttrs checks (builtins.filter skip (builtins.attrNames checks))
 """
 
 # `check flake`: every derivation `nix flake check` evaluates that `check build`
 # does not, so that both jobs together cover the flake exactly once.
+EVAL_SYSTEMS = "o: builtins.attrNames (o.checks // o.packages // o.devShells)"
 EVAL_SELECT = f"""
-flake:
+system: flake:
 let
   inherit (flake) outputs;
-  isHydraTarget = {IS_HYDRA_TARGET};
-  filterAttrs = {FILTER_ATTRS};
-  built = builtins.mapAttrs (_: filterAttrs isHydraTarget) outputs.checks;
-  notBuilt = system: set: builtins.removeAttrs set (builtins.attrNames (built.${{system}} or {{ }}));
+  checks = outputs.checks.${{system}} or {{ }};
+  built = builtins.attrNames (({BUILD_SELECT}) checks);
 in
 {{
-  checks = builtins.mapAttrs notBuilt outputs.checks;
-  packages = builtins.mapAttrs notBuilt outputs.packages;
-  devShells = outputs.devShells;
+  checks.${{system}} = builtins.removeAttrs checks built;
+  packages.${{system}} = builtins.removeAttrs (outputs.packages.${{system}} or {{ }}) built;
+  devShells.${{system}} = outputs.devShells.${{system}} or {{ }};
 }}
 """
 
@@ -110,7 +99,7 @@ in
 APPS_APPLY = "builtins.mapAttrs (_: builtins.mapAttrs (_: app: app.program))"
 
 # nix-eval-jobs bounds shared by `check flake`, `check build`, and `cache gc`. A worker past
-# its share is restarted, so peak memory stays at `workers * max_memory_size` MiB.
+# its share is restarted. The combined budget is `workers * max_memory_size` MiB.
 # One worker of 6 GiB fits any host as well as the largest single configuration
 # (about 4.7 GB).
 EVAL_WORKERS = 1
@@ -805,6 +794,13 @@ def fenced(text: str, lang: str = "") -> list[str]:
     return [f"```{lang}", text.strip(), "```", ""]
 
 
+def failed_check(title: str, error: CommandError) -> CheckResult:
+    """Report a failed check in both the log and the job summary."""
+    print(error.stderr, file=sys.stderr)
+
+    return False, [f"## ❌ {title}", "", *fenced(error.stderr)]
+
+
 def write_step_summary(lines: Iterable[str]) -> None:
     """Append `lines` to the job summary, if there is one."""
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -848,9 +844,7 @@ def check_apps(cfg: Config) -> CheckResult:
     try:
         nix_eval_json(f"{cfg.flake}#.apps", "--apply", APPS_APPLY)
     except CommandError as error:
-        print(error.stderr, file=sys.stderr)
-
-        return False, ["## ❌ App Evals Failed", "", *fenced(error.stderr)]
+        return failed_check("App Evals Failed", error)
 
     return True, ["## ✅ App Evals Passed", ""]
 
@@ -865,49 +859,48 @@ def nix_eval_jobs(
 ) -> Iterator[dict[str, Any]]:
     """Evaluate `select` of the flake with nix-eval-jobs and yield each job.
 
-    A worker is restarted once it exceeds `max_memory_size` MiB, which keeps the
-    peak at `workers * max_memory_size` however many configurations the flake has.
+    Both checks and cache GC only read job metadata, so skip writing derivations.
     Raises `CommandError` after the last job if nix-eval-jobs failed.
     """
-    with tempfile.TemporaryDirectory() as gc_roots:
-        cmd = [
-            *flake_program(cfg, "nix-eval-jobs"),
-            "--flake",
-            cfg.flake,
-            "--select",
-            select,
-            "--force-recurse",
-            "--workers",
-            str(workers),
-            "--max-memory-size",
-            str(max_memory_size),
-            "--gc-roots-dir",
-            gc_roots,
-        ]
-        log_cmd(cmd)
+    cmd = [
+        *flake_program(cfg, "nix-eval-jobs"),
+        "--flake",
+        cfg.flake,
+        "--select",
+        select,
+        "--force-recurse",
+        "--no-instantiate",
+        "--workers",
+        str(workers),
+        "--max-memory-size",
+        str(max_memory_size),
+    ]
+    log_cmd(cmd)
 
-        with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as proc:
-            assert proc.stdout is not None
-            yield from map(json.loads, proc.stdout)
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as proc:
+        assert proc.stdout is not None
+        yield from map(json.loads, proc.stdout)
 
     if proc.returncode:
         raise CommandError(cmd, proc.returncode, "")
 
 
-def eval_jobs(cfg: Config, workers: int, max_memory_size: int) -> CheckResult:
-    """Evaluate `EVAL_SELECT` with nix-eval-jobs, reporting each failing attribute."""
+def eval_jobs(
+    cfg: Config, system: str, workers: int, max_memory_size: int
+) -> CheckResult:
+    """Evaluate one system with nix-eval-jobs, reporting each failing attribute."""
+    literal = json.dumps(system, ensure_ascii=False).replace("${", r"\${")
+    select = f"({EVAL_SELECT}) {literal}"
     passed: list[str] = []
     failed: dict[str, str] = {}
     exit_code = 0
 
     try:
-        for job in nix_eval_jobs(cfg, EVAL_SELECT, workers, max_memory_size):
+        for job in nix_eval_jobs(cfg, select, workers, max_memory_size):
             attr = job["attr"]
             error = job.get("error")
-            print(
-                colored(f"{'✘' if error else '✔'}  {attr}", 31 if error else 32),
-                file=sys.stderr,
-            )
+            symbol, color = ("✘", 31) if error else ("✔", 32)
+            print(colored(f"{symbol}  {attr}", color), file=sys.stderr)
 
             if error:
                 failed[attr] = error
@@ -919,9 +912,9 @@ def eval_jobs(cfg: Config, workers: int, max_memory_size: int) -> CheckResult:
 
     ok = exit_code == 0 and not failed
     lines = [
-        f"## ✅ Drv Evals Passed ({len(passed)} successful)"
+        f"## ✅ {system} ({len(passed)} successful)"
         if ok
-        else f"## ❌ Drv Evals Failed ({len(failed)} failed, {len(passed)} successful)",
+        else f"## ❌ {system} ({len(failed)} failed, {len(passed)} successful)",
         "",
     ]
 
@@ -955,11 +948,19 @@ def check_flake(cfg: Config, workers: int, max_memory_size: int) -> None:
     """
     cfg.require_worktree()
 
-    results = [
-        check_fmt(),
-        check_apps(cfg),
-        eval_jobs(cfg, workers, max_memory_size),
-    ]
+    results = [check_fmt(), check_apps(cfg)]
+
+    # nix-eval-jobs only frees a worker's heap on exit. Share it within each
+    # system and release it before loading the next system's nixpkgs.
+    try:
+        systems: list[str] = nix_eval_json(f"{cfg.flake}#.", "--apply", EVAL_SYSTEMS)
+    except CommandError as error:
+        results.append(failed_check("System Discovery Failed", error))
+    else:
+        results.extend(
+            eval_jobs(cfg, system, workers, max_memory_size) for system in systems
+        )
+
     write_step_summary(
         itertools.chain(["# Flake Check", ""], *(lines for _, lines in results))
     )
