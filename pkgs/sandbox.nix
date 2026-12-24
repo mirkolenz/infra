@@ -1,9 +1,6 @@
 _: prev:
-# The darwin sandbox profile lists every path in the input closure,
-# which costs about 6 ms per path, so 20 s for the 7000 paths of the system.
-# These locally built aggregators of the system and home-manager configs thus build outside of it,
-# which `sandbox = relaxed` allows via `__noChroot`.
-# Matching their names leaves every other derivation and thus the binary caches untouched.
+# The Darwin sandbox lists every path in the input closure. Skip that cost for
+# local system and Home Manager builds, preserving cache hits for other packages.
 let
   inherit (prev) lib;
   pattern = lib.concatStringsSep "|" [
@@ -11,7 +8,7 @@ let
     "darwin-system-.+"
     "etc"
     "hm-putter\\.json"
-    "home-manager-(applications|files|fonts|generation|path)"
+    "home-manager-(applications|files|generation|path)"
     "nixvim"
     "nvim-treesitter-grammars"
     "packdir-start"
