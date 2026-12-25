@@ -65,13 +65,16 @@ in
 
   # devenv builds Nix 2.35 from the components of the git version, which moved to libgit2 2.
   # https://github.com/NixOS/nixpkgs/pull/606791
-  devenv = prev.devenv.override {
-    nixVersions = prev.nixVersions // {
-      nixComponents_git = prev.nixVersions.nixComponents_git.overrideScope (
-        _: _: { inherit (final) libgit2; }
-      );
-    };
-  };
+  # On darwin, CI cannot build the `zig_0_15` it needs.
+  devenv = prev.lib.addMetaAttrs { hydraPlatforms = prev.lib.platforms.linux; } (
+    prev.devenv.override {
+      nixVersions = prev.nixVersions // {
+        nixComponents_git = prev.nixVersions.nixComponents_git.overrideScope (
+          _: _: { inherit (final) libgit2; }
+        );
+      };
+    }
+  );
 
   # Caps tomli at 2.4 while nixpkgs is already on 2.5. No upstream report yet.
   semgrep = prev.semgrep.overridePythonAttrs (prevAttrs: {
@@ -150,8 +153,9 @@ in
 
   # Needed by `termscp`, `flow-control`, and `devenv`. No upstream report yet.
   samba4 = withClang21 prev.samba4 "stdenv";
-  zig_0_15 = withClang21 prev.zig_0_15 "stdenv";
-  zig_0_16 = withClang21 prev.zig_0_16 "stdenv";
+  # The zig builds declare up to 8 GB of memory, more than the CI runner has.
+  zig_0_15 = dontDistribute (withClang21 prev.zig_0_15 "stdenv");
+  zig_0_16 = dontDistribute (withClang21 prev.zig_0_16 "stdenv");
 
   # libvirt links with -flat_namespace for its test mocks, so once a process has loaded Apple's
   # libxml2 2.9 through system frameworks, its libxml2 calls bind there instead of to libxml2 2.15.
