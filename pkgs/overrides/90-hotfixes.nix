@@ -112,6 +112,10 @@ in
   # https://github.com/NixOS/nixpkgs/issues/607173
   gnustep-base = withClang21 prev.gnustep-base "clangStdenv";
 
+  # Passes `--targets` to npm, which npm 12 of Node.js 27 rejects as an unknown flag.
+  # https://github.com/NixOS/nixpkgs/pull/607305
+  iosevka = prev.iosevka.override { nodejs_latest = final.nodejs; };
+
   # Allow Sushi previews to fill up to 75% of the screen instead of half.
   sushi = prev.sushi.overrideAttrs (prevAttrs: {
     postPatch = (prevAttrs.postPatch or "") + ''
