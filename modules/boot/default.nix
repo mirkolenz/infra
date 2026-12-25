@@ -14,8 +14,6 @@
       sshUnit = if openssh.startWhenNeeded then "sshd.socket" else "sshd.service";
     in
     {
-      boot.binfmt.preferStaticEmulators = true;
-
       boot.loader = {
         # Hold Space during startup to select another generation.
         timeout = lib.mkDefault 0;
