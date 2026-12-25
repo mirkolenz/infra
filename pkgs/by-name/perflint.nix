@@ -16,6 +16,11 @@ python3Packages.buildPythonApplication (finalAttrs: {
     hash = "sha256-jdfTxqE+9awBDExEq1vtqqW6nlWPPIRjknis8Q2Q9z0=";
   };
 
+  # upstream caps flit-core at <4 while nixpkgs is already on 4.x
+  postPatch = ''
+    substituteInPlace pyproject.toml --replace-fail "flit_core >=3.2,<4" "flit_core >=3.2"
+  '';
+
   build-system = [ python3Packages.flit-core ];
 
   dependencies = [ python3Packages.pylint ];

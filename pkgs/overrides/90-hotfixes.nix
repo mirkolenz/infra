@@ -11,6 +11,9 @@ let
       (throw "mago has several rustc among its build inputs")
       prev.mago.nativeBuildInputs
     ).unwrapped;
+
+  # Clang 23 breaks these packages, so build them with the previous default of nixpkgs.
+  withClang21 = package: argument: package.override { ${argument} = final.llvmPackages_21.stdenv; };
 in
 {
   # mago links with an rpath into the rustlib of rustc, which pulls its gigabyte into every
@@ -44,6 +47,56 @@ in
     };
     vendorHash = "sha256-qVmvDneq6V/q5UHZ/Cjjqd5/XPPNfvVGoxwg9nz4/Ds=";
   };
+
+  # The docs of Python 3.14.11 open their search scorer relative to `Doc`, where upstream runs
+  # sphinx, while nixpkgs runs it from the source root.
+  # Only the `doc` attribute is replaced, so Python itself is not rebuilt.
+  # https://github.com/NixOS/nixpkgs/pull/607264
+  python3 = prev.python3 // {
+    doc = prev.python3.doc.overrideAttrs {
+      preBuildSphinx = "cd Doc";
+      sphinxRoot = ".";
+    };
+  };
+
+  # Its distribution is named `cyclonedx-bom`, which the metadata check rejects.
+  # https://github.com/NixOS/nixpkgs/pull/586294
+  cyclonedx-python = prev.cyclonedx-python.overridePythonAttrs { dontCheckPythonMetadata = true; };
+
+  # devenv builds Nix 2.35 from the components of the git version, which moved to libgit2 2.
+  # https://github.com/NixOS/nixpkgs/pull/606791
+  devenv = prev.devenv.override {
+    nixVersions = prev.nixVersions // {
+      nixComponents_git = prev.nixVersions.nixComponents_git.overrideScope (
+        _: _: { inherit (final) libgit2; }
+      );
+    };
+  };
+
+  # Caps tomli at 2.4 while nixpkgs is already on 2.5. No upstream report yet.
+  semgrep = prev.semgrep.overridePythonAttrs (prevAttrs: {
+    pythonRelaxDeps = prevAttrs.pythonRelaxDeps ++ [ "tomli" ];
+  });
+
+  pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+    (
+      _: pyprev:
+      # These plugins carry the versions of the libraries they bundle rather than that of the release,
+      # which the metadata check rejects since it covers setuptools packages as well.
+      # https://github.com/NixOS/nixpkgs/pull/586294
+      prev.lib.genAttrs [
+        "extractcode-7z"
+        "extractcode-libarchive"
+        "typecode-libmagic"
+      ] (name: pyprev.${name}.overridePythonAttrs { dontCheckPythonMetadata = true; })
+      // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+        # Its tests wait forever for a server that the sandbox keeps from binding its port,
+        # and a few fail on aarch64-darwin even with local networking.
+        # https://github.com/NixOS/nixpkgs/issues/607050
+        fakeredis = pyprev.fakeredis.overridePythonAttrs { doCheck = false; };
+      }
+    )
+  ];
 }
 // (prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
 
@@ -51,6 +104,10 @@ in
   # No upstream report, drop it once the pin is gone.
   # https://github.com/vicinaehq/vicinae/blob/main/nix/vicinae.nix
   vicinae = prev.vicinae.override { gcc15Stdenv = final.stdenv; };
+
+  # Needed by `facetimehd-calibration` through `unar`, version 1.32.0 supports clang 23.
+  # https://github.com/NixOS/nixpkgs/issues/607173
+  gnustep-base = withClang21 prev.gnustep-base "clangStdenv";
 
   # Allow Sushi previews to fill up to 75% of the screen instead of half.
   sushi = prev.sushi.overrideAttrs (prevAttrs: {
@@ -75,6 +132,26 @@ in
 
 })
 // (prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+
+  # Fails its test for floating-point exceptions. No upstream report yet.
+  geos = withClang21 prev.geos "stdenv";
+
+  # Needed by `podman` through `krunkit`.
+  # https://github.com/NixOS/nixpkgs/issues/607201
+  gfxstream = withClang21 prev.gfxstream "stdenv";
+
+  # Only cached while `gfxstream` is unpatched. A local build fails its version check,
+  # since the sandbox denies reading the `/etc/containers/containers.conf` of the host.
+  podman = prev.podman.overrideAttrs { doInstallCheck = false; };
+
+  # Version 23 needs `codesign` on darwin, which its sandbox lacks. Needed by `nixvim` through
+  # `debugpy`. No upstream report yet.
+  inherit (final.llvmPackages_22) lldb;
+
+  # Needed by `termscp`, `flow-control`, and `devenv`. No upstream report yet.
+  samba4 = withClang21 prev.samba4 "stdenv";
+  zig_0_15 = withClang21 prev.zig_0_15 "stdenv";
+  zig_0_16 = withClang21 prev.zig_0_16 "stdenv";
 
   # libvirt links with -flat_namespace for its test mocks, so once a process has loaded Apple's
   # libxml2 2.9 through system frameworks, its libxml2 calls bind there instead of to libxml2 2.15.

@@ -60,6 +60,8 @@ pythonPackages.buildPythonApplication (finalAttrs: {
     ++ cyclonedx-python-lib.optional-dependencies.validation;
 
   pythonImportsCheck = [ "scanoss.cli" ];
+  # the distribution is named `scanoss`
+  dontCheckPythonMetadata = true;
 
   passthru = {
     updateScript = nix-update-script { };
