@@ -67,13 +67,13 @@ let
     }:
     mkDerivation rec {
       pname = "recht";
-      version = "0.7.1";
+      version = "0.8.0";
 
       src = fetchFromGitHub {
         owner = "kmein";
         repo = "recht";
         tag = "v${version}";
-        hash = "sha256-lvD5ePoswnArhmQVJOHw/S28C8XgbjkcodhPS4hMvYw=";
+        hash = "sha256-B5UWrNbZRs092KlFzC5Sb7J3jwe5e/0BQq9oLY2Y6Xw=";
       };
 
       isExecutable = true;
