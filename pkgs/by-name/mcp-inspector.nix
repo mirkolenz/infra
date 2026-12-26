@@ -24,17 +24,17 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "mcp-inspector";
-  version = "2.20.0";
+  version = "2.21.0";
 
   src = fetchFromGitHub {
     owner = "modelcontextprotocol";
     repo = "inspector";
     tag = finalAttrs.version;
-    hash = "sha256-9IgBb7GcVuHMXDezXPTNqWFix4H1raF8PPcK15u/XZI=";
+    hash = "sha256-T4VaKF4+uPq3CrqMMWUSwqES2cinDbCSbCnKG+uIEoQ=";
   };
 
   # the root lockfile holds the runtime dependencies of every client
-  npmDepsHash = "sha256-z2ndNvZeQxavEH5mgzka8QRW5pht0OyrN0YYhvbE04U=";
+  npmDepsHash = "sha256-zv/lBtH1MXwtrUV8WhDgvb222PLb/qa0Sjw07mEGDQo=";
 
   npmDepsHashes = {
     web = "sha256-tfAAKexqdUJeMunQm/KsdWCTeWA2peaIBThCTKdzqkA=";
