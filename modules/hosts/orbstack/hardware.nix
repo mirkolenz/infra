@@ -1,4 +1,3 @@
-{ lib', ... }:
 {
   flake.modules.nixos.orbstack =
     {
@@ -52,9 +51,6 @@
       # debugfs cannot be mounted in an unprivileged container,
       # and nixpkgs only excludes sys-kernel-config.mount for containers.
       systemd.suppressedSystemUnits = [ "sys-kernel-debug.mount" ];
-
-      # Extra certificates from OrbStack.
-      security.pki.certificateFiles = lib'.optionalPath /opt/orbstack-guest/run/extra-certs.crt;
 
       # /etc/nixos/orbstack.nix
 
