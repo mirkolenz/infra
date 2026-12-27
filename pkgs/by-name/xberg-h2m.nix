@@ -11,7 +11,7 @@
   nix-update-script,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "xberg-html2md";
+  pname = "xberg-h2m";
   version = "4.2.0";
 
   src = fetchFromGitHub {
@@ -33,10 +33,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = [ aws-lc ];
 
   postInstall = lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
-    installShellCompletion --cmd html-to-markdown \
-      --bash <($out/bin/html-to-markdown --generate-completion bash) \
-      --fish <($out/bin/html-to-markdown --generate-completion fish) \
-      --zsh <($out/bin/html-to-markdown --generate-completion zsh)
+    installShellCompletion --cmd h2m \
+      --bash <($out/bin/h2m --generate-completion bash) \
+      --fish <($out/bin/h2m --generate-completion fish) \
+      --zsh <($out/bin/h2m --generate-completion zsh)
   '';
 
   # the tests expect the default level, which an empty RUST_LOG disables
@@ -60,6 +60,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     changelog = "https://github.com/xberg-io/html-to-markdown/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ mirkolenz ];
-    mainProgram = "html-to-markdown";
+    mainProgram = "h2m";
   };
 })
