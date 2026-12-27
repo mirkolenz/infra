@@ -3,6 +3,7 @@
     {
       lib,
       config,
+      pkgs,
       ...
     }:
     {
@@ -96,7 +97,21 @@
           ])
           (_: {
             serviceConfig.WatchdogSec = 0;
-          });
+          })
+        // {
+          # OrbStack waits for this file before it runs the first command,
+          # so create it once the sudo wrappers exist.
+          orbstack-login-ready = {
+            description = "Signal readiness for OrbStack commands";
+            wantedBy = [ "sysinit.target" ];
+            after = [ "suid-sgid-wrappers.service" ];
+            unitConfig.DefaultDependencies = false;
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = "${lib.getExe' pkgs.coreutils "touch"} /run/orbstack-login-ready";
+            };
+          };
+        };
 
       # ssh config
       programs.ssh.extraConfig = ''
