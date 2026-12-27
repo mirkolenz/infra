@@ -145,6 +145,7 @@
         icloud-photos-sync
         # markdown
         html2markdown
+        xberg-html2md
         md-tui
         glow
         # pdf
