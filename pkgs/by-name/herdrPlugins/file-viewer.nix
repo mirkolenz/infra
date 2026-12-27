@@ -12,19 +12,19 @@
 }:
 mkHerdrPlugin (finalAttrs: {
   pname = "herdr-file-viewer";
-  version = "1.18.0";
+  version = "2.0.0";
   pluginId = "herdr-file-viewer";
 
   src = fetchFromGitHub {
     owner = "smarzban";
     repo = "herdr-file-viewer";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-rG15Aq6QVPqE5ndlQwUjMUVlbtdTKKSHdzpOPskd+ss=";
+    hash = "sha256-gXOwoHHVVJZ0MfiznerKeYLGEdtpvxcmjXoeGXmQhlg=";
   };
 
   binary = rustPlatform.buildRustPackage {
     inherit (finalAttrs) pname version src;
-    cargoHash = "sha256-H079OdrezPEIplQ3rZqRA0usYzE0omCu6Lc/ebqyc6o=";
+    cargoHash = "sha256-n9/erZrgxcSW1bN2M/Cl5yLlCYF8tS5Z1ZeiwdVmHds=";
     # the integration tests drive a pty and expect a herdr server
     cargoTestFlags = [ "--lib" ];
     # expects a re-exec of the test binary to exit within 1s, which a loaded builder misses
