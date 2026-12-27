@@ -204,7 +204,7 @@ sudo launchctl kickstart -k system/org.nixos.opnix-secrets
 
 - **GitHub** reads a fine-grained, read-only token from `op://NixOS/GitHub/credential`.
   It becomes `GITHUB_TOKEN` of the sandboxed agents with `custom.features.agents.enable` and the [Nix access token](https://nix.dev/manual/nix/stable/command-ref/conf-file.html#conf-access-tokens) of the host.
-- **Restic** reads the item `services.restic.onePassword.item` with the fields `repository`, `credential`, `access-key-id` and `secret-access-key` for backups with `useOnePassword = true`.
+- **Restic** reads the item `services.restic.onepassword.item` with the fields `repository`, `credential`, `access-key-id` and `secret-access-key` for backups with `onepassword.enable = true`.
 - **Kopia** maps environment variables to secret files in `credentials`, the web UI needs TLS or `server.settings.insecure = true`.
 - **Heartbeats** take a secret URL in `custom.visiturl.NAME.urlFile` or a public one in `url`.
 
