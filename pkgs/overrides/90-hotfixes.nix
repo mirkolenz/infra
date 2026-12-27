@@ -48,17 +48,6 @@ in
     vendorHash = "sha256-qVmvDneq6V/q5UHZ/Cjjqd5/XPPNfvVGoxwg9nz4/Ds=";
   };
 
-  # The docs of Python 3.14.11 open their search scorer relative to `Doc`, where upstream runs
-  # sphinx, while nixpkgs runs it from the source root.
-  # Only the `doc` attribute is replaced, so Python itself is not rebuilt.
-  # https://github.com/NixOS/nixpkgs/pull/607264
-  python3 = prev.python3 // {
-    doc = prev.python3.doc.overrideAttrs {
-      preBuildSphinx = "cd Doc";
-      sphinxRoot = ".";
-    };
-  };
-
   # Its distribution is named `cyclonedx-bom`, which the metadata check rejects.
   # https://github.com/NixOS/nixpkgs/pull/586294
   cyclonedx-python = prev.cyclonedx-python.overridePythonAttrs { dontCheckPythonMetadata = true; };
@@ -108,10 +97,6 @@ in
   # https://github.com/vicinaehq/vicinae/blob/main/nix/vicinae.nix
   vicinae = prev.vicinae.override { gcc15Stdenv = final.stdenv; };
 
-  # Needed by `facetimehd-calibration` through `unar`, version 1.32.0 supports clang 23.
-  # https://github.com/NixOS/nixpkgs/issues/607173
-  gnustep-base = withClang21 prev.gnustep-base "clangStdenv";
-
   # Passes `--targets` to npm, which npm 12 of Node.js 27 rejects as an unknown flag.
   # https://github.com/NixOS/nixpkgs/pull/607305
   iosevka = prev.iosevka.override { nodejs_latest = final.nodejs; };
@@ -139,6 +124,18 @@ in
 
 })
 // (prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+
+  # The docs of Python 3.14.11 open their search scorer relative to `Doc`, where upstream runs
+  # sphinx, while nixpkgs runs it from the source root and links `tools` there.
+  # On a case-insensitive filesystem, that link lands within the existing `Tools` instead.
+  # Only the `doc` attribute is replaced, so Python itself is not rebuilt.
+  # https://github.com/NixOS/nixpkgs/pull/607264
+  python3 = prev.python3 // {
+    doc = prev.python3.doc.overrideAttrs {
+      preBuildSphinx = "cd Doc";
+      sphinxRoot = ".";
+    };
+  };
 
   # Fails its test for floating-point exceptions. No upstream report yet.
   geos = withClang21 prev.geos "stdenv";
