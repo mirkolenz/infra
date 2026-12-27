@@ -124,6 +124,12 @@
                 command = "${plugins.reviewr.name}.toggle";
                 description = "review the agent's diff";
               }
+              {
+                key = "prefix+f";
+                type = "plugin_action";
+                command = "${plugins.file-viewer.name}.open-file-viewer";
+                description = "toggle the file viewer";
+              }
               (
                 popup
                 // {
