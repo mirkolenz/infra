@@ -5,52 +5,81 @@
       inherit (config.custom.user) login;
       hm = config.home-manager.users.${login};
       home = hm.home.homeDirectory;
+      op = config.services.onepassword-secrets;
+      item = "Mirkos MacBook Restic";
     in
-    # disabled until the 1Password items and the repository exist
-    lib.mkIf false {
-      services.restic.onepassword.item = "Mirkos MacBook Restic";
+    lib.mkMerge [
+      # granted before the first backup runs
+      { custom.fullDiskAccess.enable = true; }
 
-      services.restic.backups = {
-        offsite = {
-          onepassword.enable = true;
-          interval = [ { Minute = 0; } ];
-          skipMeteredNetworks = true;
-          initialize = true;
-          inhibitsSleep = true;
-          apfsSnapshot = true;
-          paths = [
-            hm.xdg.userDirs.projects
-            hm.custom.privateProjects
-            hm.xdg.userDirs.documents
-            "${home}/Knowledge-Base"
-            "${home}/Windows"
-          ];
-          exclude = config.custom.backupIgnores;
-        };
+      # disabled until the 1Password item and the repositories exist
+      (lib.mkIf false {
+        services.restic.onepassword = { inherit item; };
+        services.onepassword-secrets.secrets.resticLocalRepository.reference =
+          "op://NixOS/${item}/local-repository";
 
-        offsite-prune = {
-          onepassword.enable = true;
-          skipMeteredNetworks = true;
-          interval = [
-            {
-              Hour = 12;
-              Minute = 30;
-            }
-          ];
-          pruneOpts = [
-            "--retry-lock 1h"
-            "--keep-hourly 24"
-            "--keep-daily 7"
-            "--keep-weekly 4"
-            "--keep-monthly 12"
-            "--keep-yearly 3"
-          ];
-          checkOpts = [
-            "--retry-lock 1h"
-            "--with-cache"
-            "--read-data-subset 5%"
-          ];
-        };
-      };
-    };
+        custom.backups = lib.mkMerge [
+          (lib.genAttrs [ "local" "offsite" ] (_: {
+            common.skipMeteredNetworks = true;
+            backup = {
+              initialize = true;
+              inhibitsSleep = true;
+              apfsSnapshot = true;
+              exclude = config.custom.backupIgnores;
+              extraBackupArgs = [
+                "--exclude-caches"
+                "--exclude-cloud-files"
+                "--skip-if-unchanged"
+              ];
+            };
+          }))
+          {
+            # The REST server of the homelab.
+            # Replaces Time Machine, so it covers the whole home directory apart from the excludes.
+            local = {
+              common = {
+                repositoryFile = op.secretPaths.resticLocalRepository;
+                # shared with the offsite repository, which declares the secret
+                passwordFile = op.secretPaths.resticPassword;
+              };
+              backup = {
+                interval = [ { Minute = 0; } ];
+                paths = [ home ];
+                # virtual machines
+                exclude = [ "${home}/Parallels" ];
+              };
+              prune.interval = [
+                {
+                  Hour = 12;
+                  Minute = 30;
+                }
+              ];
+            };
+
+            # The S3 bucket at Wasabi.
+            # Only lists what has to leave the house.
+            offsite = {
+              common.onepassword.enable = true;
+              backup = {
+                interval = [ { Minute = 30; } ];
+                paths = [
+                  hm.xdg.userDirs.projects
+                  hm.xdg.userDirs.documents
+                  "${home}/Knowledge-Base"
+                  "${home}/Windows"
+                ];
+                # must not leave the house, even if a listed directory contains them one day
+                exclude = [ hm.custom.privateProjects ];
+              };
+              prune.interval = [
+                {
+                  Hour = 13;
+                  Minute = 0;
+                }
+              ];
+            };
+          }
+        ];
+      })
+    ];
 }

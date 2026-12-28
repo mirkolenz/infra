@@ -28,6 +28,7 @@ in
     description = ''
       Confidential checked out repositories, grouped by owner like those of `xdg.userDirs.projects`,
       which agents reach only when started in one or granted it explicitly.
+      Backups must keep them on own machines, so offsite ones exclude the directory.
       Named after the private visibility of GitHub and GitLab.
     '';
   };

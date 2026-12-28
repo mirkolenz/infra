@@ -108,6 +108,21 @@ sudo nix run github:mirkolenz/infra -- rebuild
 sudo reboot
 ```
 
+### Backups
+
+Each repository in `custom.backups` gets a job for the backup and one for the retention, which keeps hourly snapshots for 24 hours, daily ones for 7 days and weekly ones for 6 weeks.
+Local backups cover the whole home directory apart from `custom.backupIgnores`, offsite ones only list what has to leave the house.
+Restic runs through the signed shell of `custom.fullDiskAccess`, which needs Full Disk Access once, the grant survives rebuilds.
+Drag the revealed file into the list of the opened settings and enable it.
+The `local` job of the MacBook reads the URL of the homelab REST server from the field `local-repository` of its Restic item, such as `rest:https://USER:PASSWORD@restic.lenz.casa/USER/`.
+
+```shell
+open -R /private/var/lib/full-disk-access/nixos-bash
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
+sudo launchctl kickstart -k system/org.nixos.restic-backups-offsite
+tail -f /var/log/restic-backups-offsite.log
+```
+
 ### Uninstallation
 
 ```shell
