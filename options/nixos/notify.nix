@@ -8,22 +8,10 @@
   ...
 }:
 let
-  inherit (lib) mkOption types;
   cfg = config.custom.notify;
 in
 {
-  options.custom.notify = {
-    enable = lib.mkEnableOption "push notifications about failed services";
-    server = mkOption {
-      type = types.str;
-      example = "https://ntfy.example.com";
-      description = "Base URL of the ntfy server, which has to allow anonymous publishing to the topic.";
-    };
-    topic = mkOption {
-      type = types.str;
-      description = "Topic the notifications are published to.";
-    };
-  };
+  imports = [ ../shared/_notify.nix ];
 
   config = lib.mkIf cfg.enable {
     # The unit builder merges the drop-in directories of packages, but not those of `systemd.units`,
@@ -43,37 +31,17 @@ in
       description = "Push notification about %i";
       # Only ordered, since requiring `sysinit.target` would start the failed units of the early boot again,
       # whose failures would trigger this unit in an endless loop.
-      # The retries below cover a network that is not online yet.
+      # The retries of the command cover a network that is not online yet.
       after = [ "basic.target" ];
       before = [ "shutdown.target" ];
       conflicts = [ "shutdown.target" ];
-      path = [
-        config.systemd.package
-        pkgs.jq
-        pkgs.curl
-      ];
+      path = [ config.systemd.package ];
       scriptArgs = "%i";
       # The unit and boot matches use the journal index, so the lookup stays cheap,
       # and they include the messages of PID 1, which explain failed jobs of units that never ran.
-      # jq truncates by code points, ntfy turns messages above 4K into attachments.
-      # The retries back off exponentially for about 4 minutes,
-      # and each attempt times out, so a blackholed tailnet address while away cannot stall them.
       script = ''
-        unit=$1
-        journalctl --unit="$unit" --boot --lines=10 --output=cat --no-pager --quiet |
-          jq --raw-input --slurp \
-            --arg topic ${lib.escapeShellArg cfg.topic} \
-            --arg title "$unit failed on ${config.networking.hostName}" \
-            '{
-              topic: $topic,
-              title: $title,
-              message: .[-3000:],
-              priority: 4,
-              tags: ["rotating_light"]
-            }' |
-          curl --fail-with-body --silent --show-error \
-            --max-time 10 --retry 8 --retry-all-errors \
-            --json @- ${lib.escapeShellArg cfg.server}
+        journalctl --unit="$1" --boot --lines=10 --output=cat --no-pager --quiet |
+          ${lib.getExe cfg.publish} "$1"
       '';
       # A failed instance would keep the failed unit loaded through `OnFailure=`,
       # which blocks a transient unit of the same name, such as of nixos-rebuild.
