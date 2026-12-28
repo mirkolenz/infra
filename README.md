@@ -80,8 +80,8 @@ sudo systemd-cryptenroll --tpm2-device=auto --tpm2-with-pin=true --tpm2-pcrlock=
 
 Use a [single-use auth key](https://login.tailscale.com/admin/settings/keys), tagged `tag:server` for servers.
 
-```shell
-sudo -v && systemd-ask-password -n "Auth key" | sudo -n tailscale up --auth-key=file:/dev/stdin
+```fish
+echo -n (read -sP "Auth key: ") | sudo tailscale up --auth-key=file:/dev/stdin
 sudo systemctl restart tailscaled  # applies extraSetFlags
 ```
 
@@ -189,17 +189,12 @@ extra-trusted-public-keys = mirkolenz.cachix.org-1:R0dgCJ93t33K/gncNbKgUdJzwgsYV
 
 OpNix renders secrets from the 1Password vault `NixOS` with a read-only service account.
 Its token lives in `/etc/opnix-token`.
-
-```shell
-# NixOS
-sudo -v && systemd-ask-password "OpNix token" | sudo -n opnix token set
-sudo systemctl restart opnix-secrets
-```
+Unset `fish_trace` before entering secrets, it would print them.
 
 ```fish
-# macOS, without fish_trace
-echo (read -s) | sudo opnix token set
-sudo launchctl kickstart -k system/org.nixos.opnix-secrets
+echo (read -sP "OpNix token: ") | sudo opnix token set
+sudo systemctl restart opnix-secrets  # NixOS
+sudo launchctl kickstart -k system/org.nixos.opnix-secrets  # macOS
 ```
 
 - **GitHub** reads a fine-grained, read-only token from `op://NixOS/GitHub/credential`.
@@ -208,10 +203,10 @@ sudo launchctl kickstart -k system/org.nixos.opnix-secrets
 - **Kopia** maps environment variables to secret files in `credentials`, the web UI needs TLS or `server.settings.insecure = true`.
 - **Heartbeats** take a secret URL in `custom.visiturl.NAME.urlFile` or a public one in `url`.
 
-```shell
+```fish
 # provision a local secret file
 sudo install -Dm 0600 /dev/null /etc/credstore/NAME
-systemd-ask-password -n "Secret" | sudo -n tee /etc/credstore/NAME > /dev/null
+echo -n (read -sP "Secret: ") | sudo tee /etc/credstore/NAME > /dev/null
 ```
 
 ## Recipes
