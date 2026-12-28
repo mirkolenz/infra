@@ -81,7 +81,7 @@
 - Use a src-based layout for Python projects.
 - Add type annotations to Python functions and classes.
 - Add `__all__` to public modules to control what is exported.
-- Create tests using `pytest` and place them in a `tests/` directory.
+- Create tests using `pytest`, place them in a `tests/` directory, and exec `uv run pytest` to run them.
 - Add docstrings to all public functions and classes.
 - Add doctests to functions and classes where appropriate.
 - Use the Google style for docstrings.
