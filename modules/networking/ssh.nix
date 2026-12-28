@@ -16,7 +16,7 @@ let
     "macpro.taildc4a8b.ts.net".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP5n2KpAU3E8iHy56vNURjh7E3l0EjkZ6BX450Z44hiH";
     "raspi.taildc4a8b.ts.net".publicKey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPdw8DbaVVr/Hu/bs0auABdStw9QaLpysIlbNNLXX9MV";
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF0JgtUL9MeXsqACrZ+6qy6hXRVzxYFekCxoUQZxogvg";
     "pythia.dfki.uni-trier.de".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJcTa4RyGRqs6BpVzkY0goeUIMUA3dVMHZAnrKvb78uL";
     "raise.dfki.de".publicKey =
