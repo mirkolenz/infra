@@ -28,7 +28,7 @@ in
   };
 
   config.system.activationScripts.postActivation.text = lib.mkIf cfg.enable ''
-    install -d -m 0700 ${dir}
+    install -d -m 0755 ${dir}
 
     # only a missing or expired certificate is replaced, since a new one requires granting Full Disk Access again
     if ! ${openssl} x509 -in ${cert} -noout -checkend 0 > /dev/null 2>&1; then
@@ -40,9 +40,11 @@ in
       echo "full-disk-access: created a signing certificate, grant Full Disk Access to ${cfg.shell}" >&2
     fi
 
-    # replaced atomically, so running jobs keep their copy
+    # replaced atomically, so running jobs keep their copy,
+    # readable to select it in System Settings, but only root may execute it and use its access
     ${lib.getExe pkgs.rcodesign} sign --pem-file ${key} --pem-file ${cert} --timestamp-url none \
       --binary-identifier ${identifier} ${lib.getExe pkgs.bash} ${cfg.shell}.new > /dev/null
+    chmod 0744 ${cfg.shell}.new
     mv -f ${cfg.shell}.new ${cfg.shell}
   '';
 }
