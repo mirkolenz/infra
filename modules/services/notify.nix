@@ -1,7 +1,7 @@
-# Failed services of all full systems notify the ntfy server of the homelab,
+# Failed services of NixOS and failed backups of macOS notify the ntfy server of the homelab,
 # which is reachable from the LAN and the tailnet.
-{
-  flake.modules.nixos.default =
+let
+  notify =
     { lib, ... }:
     {
       custom.notify = {
@@ -10,4 +10,8 @@
         topic = "infra";
       };
     };
+in
+{
+  flake.modules.nixos.default = notify;
+  flake.modules.darwin.default = notify;
 }

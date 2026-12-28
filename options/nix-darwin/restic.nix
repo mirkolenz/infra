@@ -78,25 +78,26 @@ let
       fileBackup = isFileBackup backup;
       commandBackup = isCommandBackup backup;
       # fixed, so the snapshot paths and thus the parent detection of restic stay stable
-      mnt = "/private/var/run/restic-backups-${name}";
+      runtimeDir = "/private/var/run/restic-backups-${name}";
+      mnt = "${runtimeDir}/snapshot";
       # restic matches anchored patterns against the absolute path, which includes the mount point
       exclude = map (p: if backup.apfsSnapshot && lib.hasPrefix "/" p then mnt + p else p) backup.exclude;
       excludeFile = pkgs.writeText "exclude-patterns" (lib.concatLines exclude);
       backupArgs =
         backup.extraBackupArgs
         ++ lib.optionals fileBackup (
-          [
-            ''--files-from="$files"''
-            "--exclude-caches"
-            "--exclude-cloud-files"
-            "--skip-if-unchanged"
-          ]
-          ++ lib.optional (exclude != [ ]) "--exclude-file=${excludeFile}"
+          [ ''--files-from="$files"'' ] ++ lib.optional (exclude != [ ]) "--exclude-file=${excludeFile}"
         )
         ++ lib.optionals commandBackup ([ "--stdin-from-command=true --" ] ++ backup.command);
       cleanupCommand = lib.optionalString (
         backup.backupCleanupCommand != null
       ) "${pkgs.writeScript "backupCleanupCommand" backup.backupCleanupCommand}";
+      # 143 is a stop of launchd
+      notifyCommand = lib.optionalString config.custom.notify.enable ''
+        if [ "$status" -ne 0 ] && [ "$status" -ne 143 ]; then
+          tail -n 10 ${logFile name} | ${lib.getExe config.custom.notify.publish} restic-backups-${name}
+        fi
+      '';
     in
     pkgs.writeShellScript "restic-backups-${name}" (
       lib.concatLines (
@@ -107,7 +108,7 @@ let
           # bash would defer it until a foreground job finishes.
           # restic exits gracefully and releases its lock before the cleanup unmounts the snapshot.
           # The cleanup only acts on the files and snapshot that exist, it leaves the mount point to unmount it,
-          # and a failed unmount must not keep the snapshot.
+          # and continues after errors, a failed unmount must not keep the snapshot.
           ''
             run() {
               "$@" &
@@ -125,17 +126,21 @@ let
             }
 
             cleanup() {
+              status=$?
+              set +e
+
               if [ -n "''${files-}" ]; then
                 rm -f "$files"
               fi
 
               if [ -n "''${snapshot-}" ]; then
                 cd /
-                /sbin/umount ${mnt} || :
+                /sbin/umount ${mnt}
                 /usr/bin/tmutil deletelocalsnapshots "$snapshot" > /dev/null
               fi
 
               ${cleanupCommand}
+              ${notifyCommand}
             }
 
             trap stop TERM
@@ -169,9 +174,12 @@ let
         ) ''${pkgs.writeScript "dynamicFilesFromScript" backup.dynamicFilesFrom} >> "$files"''
         # taken after the prepare command to include its output, relative paths make restic store them from the root
         ++ lib.optional backup.apfsSnapshot ''
+          # left mounted by a killed run, macOS purges the unmounted snapshot on its own
+          /sbin/umount ${mnt} 2> /dev/null || :
           snapshot=$(/usr/bin/tmutil localsnapshot)
           snapshot=''${snapshot##* }
-          install -d -m 0700 ${mnt}
+          # the mount has the mode of the volume, so the private parent keeps other processes from bypassing TCC with it
+          install -d -m 0700 ${runtimeDir} ${mnt}
           /sbin/mount_apfs -o rdonly,nobrowse -s "com.apple.TimeMachine.$snapshot.local" /System/Volumes/Data ${mnt}
           paths=$(< "$files")
           while IFS= read -r path; do
@@ -189,7 +197,10 @@ let
     );
 in
 {
-  imports = [ ../shared/_restic.nix ];
+  imports = [
+    ../shared/_notify.nix
+    ../shared/_restic.nix
+  ];
 
   options.services.restic.backups = lib.mkOption {
     inherit (nixosOption) default description example;
@@ -208,11 +219,10 @@ in
               '';
               interval = lib.mkOption {
                 type = lib.types.nullOr launchdTypes.StartCalendarInterval;
-                # hourly, so skipped runs such as by `skipMeteredNetworks` are caught up soon
-                default = [ { Minute = 0; } ];
                 description = ''
-                  The calendar interval at which the backup runs, `timerConfig` is ignored on darwin.
-                  If null, the backup only runs when started with `launchctl kickstart`.
+                  The calendar interval at which the job runs, `timerConfig` is ignored on darwin.
+                  An hourly one soon catches up on skipped runs, such as by `skipMeteredNetworks`.
+                  If null, the job only runs when started with `launchctl kickstart`.
                 '';
               };
             };
@@ -224,7 +234,13 @@ in
 
   config = {
     # vendored from the NixOS module
-    assertions = lib.concatLists (
+    assertions = [
+      {
+        assertion = cfg == { } || config.custom.fullDiskAccess.enable;
+        message = "services.restic.backups requires custom.fullDiskAccess.enable";
+      }
+    ]
+    ++ lib.concatLists (
       lib.mapAttrsToList (
         name: backup:
         map (a: a // { message = "services.restic.backups.${name}: ${a.message}"; }) [
@@ -243,8 +259,12 @@ in
             message = "passwordFile or environmentFile must be set";
           }
           {
-            assertion = !backup.apfsSnapshot || (isFileBackup backup && backup.user == "root");
-            message = "apfsSnapshot requires a file backup run by root";
+            assertion = backup.user == "root";
+            message = "user is not supported, only root may execute the shell with Full Disk Access";
+          }
+          {
+            assertion = !backup.apfsSnapshot || isFileBackup backup;
+            message = "apfsSnapshot requires a file backup";
           }
         ]
       ) cfg
@@ -255,7 +275,8 @@ in
       lib.nameValuePair "restic-backups-${name}" {
         command = "${config.custom.fullDiskAccess.shell} ${mkScript name backup}";
         serviceConfig = lib'.launchd.schedule backup.interval // {
-          UserName = backup.user;
+          # restic finishes its uploads and the cleanup unmounts the snapshot before launchd kills them
+          ExitTimeOut = 60;
           StandardOutPath = logFile name;
           StandardErrorPath = logFile name;
         };
@@ -273,26 +294,15 @@ in
 
     system.newsyslog = lib.mkIf (cfg != { }) {
       enable = true;
-      files.restic = lib.mapAttrsToList (name: backup: {
+      files.restic = map (name: {
         logfilename = logFile name;
-        owner = backup.user;
         size = "1024";
         # launchd reopens the log on every run, so no process needs a signal
         flags = [
           "Z"
           "N"
         ];
-      }) cfg;
+      }) (lib.attrNames cfg);
     };
-
-    custom.fullDiskAccess.enable = lib.mkIf (cfg != { }) true;
-
-    system.activationScripts.postActivation.text = lib.concatLines (
-      lib.mapAttrsToList (name: backup: ''
-        ${lib.optionalString (!backup.noCache) ''install -d -m 0700 -o ${backup.user} "${cacheDir name}"''}
-        touch "${logFile name}"
-        chown ${backup.user} "${logFile name}"
-      '') cfg
-    );
   };
 }
