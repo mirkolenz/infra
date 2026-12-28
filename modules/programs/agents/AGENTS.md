@@ -76,8 +76,8 @@
 ## Python
 
 - Exec `uv run` to execute Python scripts and files, not `python` or `python3`.
-- Exec `uv run ruff check` for linting Python, not `flake8` or `pylint`.
-- Exec `uv run ty check` AND `uv run basedpyright --level error` for type checking Python, not `mypy` or `pyright`.
+- Exec `ruff check` for linting Python, not `flake8` or `pylint`.
+- Exec `ty check` AND `pyrefly check --preset strict` for type checking Python, not `mypy` or `pyright`.
 - Use a src-based layout for Python projects.
 - Add type annotations to Python functions and classes.
 - Add `__all__` to public modules to control what is exported.

@@ -156,8 +156,6 @@
         # python
         pythonWithPackages
         pylyzer
-        basedpyright
-        zuban
         pyrefly-bin
         # mcp servers
         ast-grep-mcp

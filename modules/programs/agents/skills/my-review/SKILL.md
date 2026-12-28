@@ -39,9 +39,10 @@ ast-grep run --pattern '<shape>' <path>
 oxlint --type-aware --type-check
 knip
 
-# ruff, ty, vulture: python linting, type checking, and unreachable code
+# ruff, ty, pyrefly, vulture: python linting, type checking, and unreachable code
 ruff check
 ty check
+pyrefly check --preset strict
 vulture <path>
 
 # golangci-lint, nilaway: the go linter, and nil-panic paths nothing else reports
