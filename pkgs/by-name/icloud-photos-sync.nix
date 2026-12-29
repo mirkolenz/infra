@@ -2,7 +2,6 @@
   lib,
   buildNpmPackage,
   fetchFromGitHub,
-  nodejs_26,
   versionCheckHook,
   nix-update-script,
 }:
@@ -20,8 +19,6 @@ buildNpmPackage (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/app";
 
   npmDepsHash = "sha256-V6QVygPgEK02T2nozjHccI3vqSon+3zlQRtktPfPfF4=";
-
-  nodejs = nodejs_26;
 
   # upstream versions the package at release time only
   postPatch = ''
