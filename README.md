@@ -244,6 +244,41 @@ sudo install -Dm 0600 /dev/null /etc/credstore/NAME
 echo -n (read -sP "Secret: ") | sudo tee /etc/credstore/NAME > /dev/null
 ```
 
+## Manual Backup Access
+
+This works on any computer with restic, even if Nix, OpNix or the scheduled jobs are broken.
+The values are in the 1Password items `Restic HOSTNAME` and `Restic`.
+
+```bash
+# needs bash, `nix shell nixpkgs#restic` provides restic
+read -rsp "Password: " RESTIC_PASSWORD # credential
+export RESTIC_PASSWORD
+
+# offsite
+read -rp "S3 key ID: " AWS_ACCESS_KEY_ID
+read -rsp "S3 secret: " AWS_SECRET_ACCESS_KEY
+export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+export RESTIC_REPOSITORY=s3:https://s3.eu-central-2.wasabisys.com/mirkolenz-restic/HOSTNAME
+
+# or local
+read -rsp "REST password: " RESTIC_REST_PASSWORD
+export RESTIC_REST_PASSWORD RESTIC_REST_USERNAME=mirkolenz
+export RESTIC_REPOSITORY=rest:https://restic.lenz.casa/mirkolenz/HOSTNAME
+
+restic snapshots
+restic restore latest --target DIRECTORY
+restic unlock # removes stale locks
+restic forget --prune --group-by host --keep-within-hourly 24h --keep-within-daily 7d --keep-within-weekly 42d --max-unused 0
+restic check
+```
+
+If `restic check` reports errors, do not prune, and follow the [troubleshooting guide](https://restic.readthedocs.io/en/stable/077_troubleshooting.html).
+
+If the homelab is down, connect its backup disk to another Linux computer and use the folder `restic/mirkolenz/HOSTNAME` as `RESTIC_REPOSITORY`, which only needs the restic password.
+After changes, run `sudo chown -R restic:restic /mnt/backup/restic/mirkolenz` on the homelab, since the REST server cannot read the new files otherwise.
+
+Without the restic passwords, all backups are lost, so keep the 1Password Emergency Kit or a printout of them outside of all devices.
+
 ## Recipes
 
 ```shell
