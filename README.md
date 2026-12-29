@@ -279,6 +279,52 @@ After changes, run `sudo chown -R restic:restic /mnt/backup/restic/mirkolenz` on
 
 Without the restic passwords, all backups are lost, so keep the 1Password Emergency Kit or a printout of them outside of all devices.
 
+### Replace a Machine
+
+A reinstalled machine with the same hostname continues its old repositories.
+Restore a snapshot from before the reinstall while its backup jobs are still off, since new snapshots of an empty system soon replace the last good ones.
+If the old machine was lost or stolen, first revoke its OpNix token, which reads the whole vault, then rotate all secrets in it.
+
+### Rotate Credentials
+
+After changing a value in 1Password, restart `opnix-secrets` on every machine that uses it (see [Secrets](#secrets)).
+
+- **S3 key**: create a second one, switch all machines, then delete the first one.
+- **REST password**: change `rest-password` and `rest-htpasswd`, and switch the homelab first.
+- **Restic password**: add the new one to both repositories, switch the machine, then remove the old one.
+
+```shell
+sudo restic-local key add # same for restic-offsite
+sudo restic-local key list # marks the current one
+sudo restic-local key remove OLD_ID
+```
+
+A new restic password does not protect a repository whose old one leaked, since the key behind it stays the same.
+In that case, switch the machine to the new password and delete its backups, the next run creates new repositories.
+
+### Delete Backups of a Machine
+
+Turn off its backup jobs first, or make sure that none is running if they should start over.
+
+```shell
+# local, on the homelab
+sudo rm -r /mnt/backup/restic/mirkolenz/HOSTNAME
+
+# offsite, with the S3 key from above
+export RCLONE_S3_PROVIDER=Wasabi RCLONE_S3_ENV_AUTH=true
+export RCLONE_S3_REGION=eu-central-2 RCLONE_S3_ENDPOINT=s3.eu-central-2.wasabisys.com
+rclone delete :s3:mirkolenz-restic/HOSTNAME
+```
+
+The bucket keeps the deleted files for another 14 days.
+To delete them right away, such as after a leak, use a temporary access key of the main Wasabi account.
+Never leave out `HOSTNAME`, that deletes the backups of all machines for good.
+
+```shell
+rclone ls --s3-versions :s3:mirkolenz-restic/HOSTNAME # check what will be gone
+rclone purge :s3:mirkolenz-restic/HOSTNAME
+```
+
 ## Recipes
 
 ```shell
