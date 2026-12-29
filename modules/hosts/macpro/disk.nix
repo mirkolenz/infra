@@ -10,8 +10,6 @@
       fsType = "vfat";
     };
 
-    swapDevices = [ { device = "/dev/disk/by-label/swap"; } ];
-
     boot.loader.efi.efiSysMountPoint = "/boot";
   };
 }
