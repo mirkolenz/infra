@@ -1,5 +1,6 @@
 # The subset of the NixOS `services.restic.backups` interface that the backups of macOS need.
-# Every job backs up a temporary APFS snapshot of the data volume and skips metered networks.
+# Jobs with paths back up a temporary APFS snapshot of the data volume, the others prune and check the repository.
+# All of them skip metered networks.
 {
   config,
   lib,
@@ -47,6 +48,13 @@ let
       # Waiting on restic as a job lets the trap forward a stop of launchd right away,
       # bash would defer it until a foreground job finishes.
       # restic exits gracefully and releases its lock before the cleanup unmounts the snapshot.
+      run() {
+        ${restic} "$@" &
+        restic=$!
+        wait "$restic"
+        unset restic
+      }
+
       stop() {
         if [ -n "''${restic-}" ]; then
           kill -TERM "$restic" 2> /dev/null || :
@@ -80,7 +88,7 @@ let
       trap cleanup EXIT
 
       if ! ${lib.getExe pkgs.unmetered-network}; then
-        echo "Skipping the backup, the network is offline, metered or in Low Data Mode"
+        echo "Skipping this run, the network is offline, metered or in Low Data Mode"
         exit 0
       fi
 
@@ -98,18 +106,26 @@ let
         }
       ''}
 
-      # left mounted by a killed run, macOS purges the unmounted snapshot on its own
-      /sbin/umount ${mnt} 2> /dev/null || :
-      snapshot=$(/usr/bin/tmutil localsnapshot)
-      snapshot=''${snapshot##* }
-      # the mount has the mode of the volume, so the private parent keeps other processes from bypassing TCC with it
-      install -d -m 0700 ${runtimeDir} ${mnt}
-      /sbin/mount_apfs -o rdonly,nobrowse -s "com.apple.TimeMachine.$snapshot.local" /System/Volumes/Data ${mnt}
-      cd ${mnt}
-
-      ${restic} backup ${toString backup.extraBackupArgs} --exclude-file=${excludeFile} --files-from=${pathsFile} &
-      restic=$!
-      wait "$restic"
+      ${
+        if paths == [ ] then
+          ''
+            run unlock
+            run forget --prune ${toString backup.pruneOpts}
+            run check ${toString backup.checkOpts}
+          ''
+        else
+          ''
+            # left mounted by a killed run, macOS purges the unmounted snapshot on its own
+            /sbin/umount ${mnt} 2> /dev/null || :
+            snapshot=$(/usr/bin/tmutil localsnapshot)
+            snapshot=''${snapshot##* }
+            # the mount has the mode of the volume, so the private parent keeps other processes from bypassing TCC with it
+            install -d -m 0700 ${runtimeDir} ${mnt}
+            /sbin/mount_apfs -o rdonly,nobrowse -s "com.apple.TimeMachine.$snapshot.local" /System/Volumes/Data ${mnt}
+            cd ${mnt}
+            run backup ${toString backup.extraBackupArgs} --exclude-file=${excludeFile} --files-from=${pathsFile}
+          ''
+      }
     '';
 in
 {
@@ -117,7 +133,7 @@ in
 
   options.services.restic.backups = mkOption {
     default = { };
-    description = "Backup jobs, each with a wrapper `restic-<name>` that has access to its repository.";
+    description = "Restic jobs, those with paths get a wrapper `restic-<name>` that has access to the repository.";
     type = types.attrsOf (
       types.submodule {
         options = {
@@ -135,7 +151,8 @@ in
           };
           initialize = lib.mkEnableOption "creating the repository if it does not exist";
           paths = mkOption {
-            type = types.nonEmptyListOf types.str;
+            type = types.listOf types.str;
+            default = [ ];
             description = "Absolute paths on the data volume to back up, missing ones are skipped.";
           };
           exclude = mkOption {
@@ -147,6 +164,16 @@ in
             type = types.listOf types.str;
             default = [ ];
             description = "Extra arguments of `restic backup`.";
+          };
+          pruneOpts = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "Extra arguments of `restic forget --prune`.";
+          };
+          checkOpts = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "Extra arguments of `restic check`.";
           };
           interval = mkOption {
             type = launchdTypes.StartCalendarInterval;
@@ -185,7 +212,7 @@ in
         ${mkEnvironment name backup}
         exec ${restic} "$@"
       ''
-    ) cfg;
+    ) (lib.filterAttrs (_: backup: backup.paths != [ ]) cfg);
 
     system.newsyslog = {
       enable = true;

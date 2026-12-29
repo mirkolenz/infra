@@ -129,7 +129,8 @@ sudo reboot
 ### Backups
 
 With `custom.restic.enable`, a machine backs up to its own repository on the REST server of the homelab (`local`) and in an S3 bucket (`offsite`).
-The homelab prunes and checks the repositories of all machines, so add new machines there as well.
+Every noon, it prunes and checks both repositories itself, so no other machine needs its password.
+Delete the repositories of a machine by hand once it has been off for 30 days, since nothing else expires them (see the README of the homelab).
 Local backups only contain the listed directories of the home directory, offsite ones only the projects.
 Both leave out `custom.backupIgnores`.
 Restic runs through the signed shell of `custom.fullDiskAccess`, which needs Full Disk Access once, the grant survives rebuilds.
