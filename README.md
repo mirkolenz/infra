@@ -128,11 +128,12 @@ sudo reboot
 
 ### Backups
 
-Each repository in `custom.backups` gets a job for the backup and one for the retention, which keeps hourly snapshots for 24 hours, daily ones for 7 days and weekly ones for 6 weeks.
-Local backups cover the whole home directory apart from `custom.backupIgnores`, offsite ones only list what has to leave the house.
+With `custom.restic.enable`, a machine backs up to its own repository on the REST server of the homelab (`local`) and in an S3 bucket (`offsite`).
+The homelab prunes and checks the repositories of all machines, so add new machines there as well.
+Local backups only contain the listed directories of the home directory, offsite ones only the projects.
+Both leave out `custom.backupIgnores`.
 Restic runs through the signed shell of `custom.fullDiskAccess`, which needs Full Disk Access once, the grant survives rebuilds.
 Drag the revealed file into the list of the opened settings and enable it.
-The `local` job of the MacBook reads the URL of the homelab REST server from the field `local-repository` of its Restic item, such as `rest:https://USER:PASSWORD@restic.lenz.casa/USER/`.
 
 ```shell
 open -R /private/var/lib/full-disk-access/nixos-bash
@@ -232,7 +233,8 @@ sudo launchctl kickstart -k system/org.nixos.opnix-secrets  # macOS
 
 - **GitHub** reads a fine-grained, read-only token from `op://NixOS/GitHub/credential`.
   It becomes `GITHUB_TOKEN` of the sandboxed agents with `custom.features.agents.enable` and the [Nix access token](https://nix.dev/manual/nix/stable/command-ref/conf-file.html#conf-access-tokens) of the host.
-- **Restic** reads the item `services.restic.onepassword.item` with the fields `repository`, `credential`, `access-key-id` and `secret-access-key` for backups with `onepassword.enable = true`.
+- **Restic** encrypts both repositories of a machine with the field `credential` of its item `Restic HOSTNAME`.
+  All machines share the item `Restic` with the `rest-password` of the REST server and the `s3-access-key-id` and `s3-secret-access-key` of the bucket.
 - **Heartbeats** take a secret URL in `custom.visiturl.NAME.urlFile` or a public one in `url`.
 
 ```fish

@@ -17,8 +17,7 @@ in
   options.custom.backupIgnores = lib.mkOption {
     type = patterns;
     description = ''
-      Patterns that backups of the home directory exclude, the disposable files plus caches,
-      all hidden files and directories directly in the home directory, and on macOS most of `~/Library`.
+      Patterns that backups of the home directory exclude, the disposable files plus caches.
     '';
   };
 }

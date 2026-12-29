@@ -5,40 +5,39 @@
       hm = config.home-manager.users.${config.custom.user.login};
       home = hm.home.homeDirectory;
     in
-    # disabled until the 1Password item and the repository exist
+    # disabled until the 1Password item exists
     lib.mkIf false {
-      services.restic.onepassword.item = "MacBook 131 Restic";
+      custom.restic.enable = true;
 
-      # Only lists what has to leave the house.
-      custom.backups.offsite = {
-        common.onepassword.enable = true;
-        backup = {
-          initialize = true;
+      services.restic.backups = {
+        local = {
           inhibitsSleep = true;
-          timerConfig = {
-            OnCalendar = "daily";
-            Persistent = true;
-          };
-          paths = [
-            hm.xdg.userDirs.projects
-            hm.xdg.userDirs.documents
-            hm.xdg.userDirs.desktop
-            hm.xdg.userDirs.pictures
-            "${home}/Knowledge-Base"
-            "${home}/Zotero"
+          paths = map (name: "${home}/${name}") [
+            "Databases"
+            "Desktop"
+            "Documents"
+            "Downloads"
+            "Knowledge-Base"
+            "Music"
+            "Pictures"
+            "Private"
+            "Projects"
+            "Public"
+            "Videos"
+            "Windows"
+            "Zotero"
           ];
+          exclude = config.custom.backupIgnores;
+        };
+
+        # Only the projects have to leave the house.
+        offsite = {
+          inhibitsSleep = true;
+          paths = [ hm.xdg.userDirs.projects ];
           exclude = config.custom.backupIgnores ++ [
             # must not leave the house, even if a listed directory contains them one day
             hm.custom.privateProjects
           ];
-          extraBackupArgs = [
-            "--exclude-caches"
-            "--skip-if-unchanged"
-          ];
-        };
-        prune.timerConfig = {
-          OnCalendar = "12:30";
-          Persistent = true;
         };
       };
     };
