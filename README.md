@@ -76,6 +76,24 @@ Unattended hosts omit the PIN, the passphrase stays for recovery.
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-with-pin=true --tpm2-pcrlock=/var/lib/systemd/pcrlock.json /dev/DEVICE
 ```
 
+### Tang Unlocking
+
+Without a TPM, a host can unlock LUKS at boot through the Tang server of the Raspberry Pi ([tang.nix](modules/hosts/raspi/tang.nix)), so its disks stay locked outside of the LAN.
+It keeps trying until the Pi is up, and the passphrase still works at the console and via SSH.
+
+```nix
+custom.initrdSsh.enable = true;
+boot.initrd.clevisLuksAskpass = { enable = true; useTang = true; };
+```
+
+The address is stored in the LUKS header, so reserve a fixed one for the Pi in the router, then bind every disk that is unlocked at boot.
+The key only exists on the SD card of the Pi, so bind the disks again after replacing it.
+
+```shell
+xh http://RASPI_IP:7654/adv  # check that the server answers
+sudo nix run nixpkgs#clevis -- luks bind -d /dev/DEVICE tang '{"url": "http://RASPI_IP:7654"}'
+```
+
 ### Tailscale
 
 Use a [single-use auth key](https://login.tailscale.com/admin/settings/keys), tagged `tag:server` for servers.
