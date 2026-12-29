@@ -41,7 +41,7 @@ let
           nerd-fonts.intone-mono
           nerd-fonts.iosevka-term
           nerd-fonts.jetbrains-mono
-          nerd-fonts.monaspace
+          nerd-fonts.monaspice
           nerd-fonts.ubuntu
           nerd-fonts.ubuntu-mono
           nerd-fonts.ubuntu-sans
