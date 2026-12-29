@@ -29,7 +29,7 @@
       flake = false;
     };
     brew = {
-      url = "github:homebrew/brew/7.0.22";
+      url = "github:homebrew/brew/7.0.23";
       flake = false;
     };
     cosmic-manager = {
@@ -168,7 +168,7 @@
       };
     };
     vicinae = {
-      url = "github:vicinaehq/vicinae/v0.31.2";
+      url = "github:vicinaehq/vicinae/v0.31.3";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
