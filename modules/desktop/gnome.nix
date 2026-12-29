@@ -17,7 +17,11 @@
         custom.features.graphical.displayServer = "wayland";
 
         services = {
-          displayManager.gdm.enable = true;
+          displayManager.gdm = {
+            enable = true;
+            # Keeps the host reachable while nobody is signed in.
+            autoSuspend = false;
+          };
           desktopManager.gnome.enable = true;
         };
 
