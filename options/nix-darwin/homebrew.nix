@@ -84,7 +84,7 @@ in
           substituteInPlace $out/Library/Homebrew/cmd/update.sh \
             --replace-fail "  git_init_if_necessary" "" \
             --replace-fail '"''${HOMEBREW_REPOSITORY}/.git/' '"''${HOMEBREW_CACHE}/'
-          substituteInPlace $out/Library/Homebrew/cmd/update-report.rb \
+          substituteInPlace $out/Library/Homebrew/cmd/update_report/tap_changes.rb \
             --replace-fail "  donation_message" ""
           # `brew bundle` holds back the output of its installs and upgrades until they fail,
           # unless verbose, which also reports every package that is up to date.
