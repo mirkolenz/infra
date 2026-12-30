@@ -2,6 +2,13 @@
   flake.modules.nixvim.default =
     { pkgs, lib, ... }:
     let
+      # https://www.vim.org/mirrors.php
+      mirrors = [
+        "https://ftp.nluug.nl/pub/vim"
+        "https://www.mirrorservice.org/pub/vim"
+        "https://ftp.pl.vim.org/pub/vim"
+        "https://vim.mirror.garr.it/pub/vim"
+      ];
       # Neovim always runs with encoding=utf-8, so it never reads the latin1 and ascii variants.
       fileHashes = {
         "de.utf-8.spl" = "sha256-c8cQfqM5hWzb6SHeuSpFk5xN5uucByYdobndGfaDo9E=";
@@ -14,7 +21,7 @@
       extraFiles = lib.mapAttrs' (name: hash: {
         name = "spell/${name}";
         value.source = pkgs.fetchurl {
-          url = "https://ftp.nluug.nl/vim/runtime/spell/${name}";
+          urls = map (mirror: "${mirror}/runtime/spell/${name}") mirrors;
           inherit hash;
         };
       }) fileHashes;
