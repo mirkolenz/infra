@@ -8,11 +8,9 @@
       useTang = true;
     };
 
-    # The Adiantum cipher of the disk, replaces the default list without it.
-    boot.initrd.luks.cryptoModules = [
+    # The Adiantum cipher of the disk, missing in the defaults of `boot.initrd.luks.cryptoModules`.
+    boot.initrd.availableKernelModules = [
       "adiantum"
-      "aes"
-      "algif_skcipher"
       "chacha"
       "nhpoly1305-sse2"
     ];
