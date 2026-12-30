@@ -137,4 +137,8 @@ in
     }
   );
 
+  # The tests of zapp-oryx bind a mock server to localhost, which the darwin sandbox denies.
+  # No upstream report yet.
+  zapp = prev.zapp.overrideAttrs { __darwinAllowLocalNetworking = true; };
+
 })
