@@ -1,29 +1,17 @@
 # Unlock LUKS devices over SSH from the initrd through a USB Ethernet adapter.
-# Log in with `ssh -p 2222 root@<host>`.
+# Log in with `ssh-once -p 2222 root@<host>`, since the host key is new on every boot.
 # https://wiki.nixos.org/wiki/Remote_disk_unlocking
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
   cfg = config.custom.initrdSsh;
-  inherit (cfg) hostKey;
-  hostKeyArg = lib.escapeShellArg hostKey;
+  ssh-keygen = lib.getExe' config.programs.ssh.package "ssh-keygen";
 in
 {
-  options.custom.initrdSsh = {
-    enable = lib.mkEnableOption "unlocking LUKS devices over SSH from the initrd";
-    hostKey = lib.mkOption {
-      type = lib.types.externalPath;
-      default = "/etc/ssh/initrd_ssh_host_ed25519_key";
-      description = ''
-        Dedicated host key created on first bootloader installation.
-        Keep it separate from the system key because the initrd is unencrypted.
-      '';
-    };
-  };
+  options.custom.initrdSsh.enable = lib.mkEnableOption "unlocking LUKS devices over SSH from the initrd";
 
   config = lib.mkIf cfg.enable {
     boot.initrd = {
@@ -52,34 +40,32 @@ in
         flushBeforeStage2 = true;
         ssh = {
           enable = true;
-          # Its own port keeps the second host key apart in known_hosts.
+          # Its own port keeps the changing host key apart from the one of the running system.
           port = 2222;
           authorizedKeys = config.custom.user.sshKeys;
-          # A string, so it becomes an initrd secret instead of landing in the store.
-          hostKeys = [ hostKey ];
+          ignoreEmptyHostKeys = true;
         };
       };
-      # The generic DHCP network of nixpkgs needs `networking.useDHCP`,
-      # which NetworkManager turns off.
-      systemd.network.networks."99-ethernet" = {
-        matchConfig = {
-          Type = "ether";
-          Kind = "!*";
+      systemd = {
+        network = {
+          # The generic DHCP network of nixpkgs needs `networking.useDHCP`,
+          # which NetworkManager turns off.
+          networks."99-ethernet" = {
+            matchConfig = {
+              Type = "ether";
+              Kind = "!*";
+            };
+            DHCP = "yes";
+          };
+          # A second port without a cable would otherwise delay services that wait for the network.
+          wait-online.anyInterface = true;
         };
-        DHCP = "yes";
+        users.root.shell = "/bin/systemd-tty-ask-password-agent";
+        storePaths = [ ssh-keygen ];
+        # Creates the missing host keys at their default paths, which only exist in memory until stage 2.
+        # Stored ones would be readable on the unencrypted boot partition.
+        services.sshd.preStart = "${ssh-keygen} -A";
       };
-      systemd.users.root.shell = "/bin/systemd-tty-ask-password-agent";
     };
-
-    # The only hook before the bootloader install, which appends the key to the initrd.
-    # Only the actions installing the bootloader need it.
-    system.preSwitchChecks.initrdSshHostKey = ''
-      if [[ ( $2 == switch || $2 == boot ) && ! -s ${hostKeyArg} ]]; then
-        ${lib.getExe' pkgs.coreutils "mkdir"} -p ${lib.escapeShellArg (lib.dirOf hostKey)}
-        # An empty key left by an interrupted run would make ssh-keygen prompt for overwriting.
-        ${lib.getExe' pkgs.coreutils "rm"} -f ${hostKeyArg}
-        ${lib.getExe' config.programs.ssh.package "ssh-keygen"} -q -t ed25519 -N "" -C "" -f ${hostKeyArg}
-      fi
-    '';
   };
 }

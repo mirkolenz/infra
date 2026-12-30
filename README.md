@@ -42,7 +42,7 @@ nix run github:mirkolenz/infra -- install nixos MACHINE
 ```
 
 On [low-memory hosts](https://nixos.org/manual/nixos/stable/#sec-installation-manual-installing), create the swapfile at its `swapDevices` path with `mkswap --file /mnt/SWAPFILE --size 8G && swapon /mnt/SWAPFILE` and remove it afterwards.
-Hosts with `custom.initrdSsh.enable` unlock LUKS via `ssh -p 2222 root@HOST`.
+Hosts with `custom.initrdSsh.enable` unlock LUKS via `ssh-once -p 2222 root@HOST`, their host key is new on every boot.
 
 ### Boot Recovery
 
