@@ -24,6 +24,7 @@
             content = {
               type = "luks";
               name = "cryptroot";
+              extraFormatArgs = [ "--sector-size=4096" ];
               # Skipping dm-crypt's workqueues cut its write latency to that of the SSD,
               # it had averaged 20 ms against below 1 ms on the NVMe device itself.
               settings = {

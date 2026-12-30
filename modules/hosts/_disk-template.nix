@@ -25,6 +25,8 @@
           content = {
             type = "luks";
             name = "cryptroot";
+            # Matches the blocks of btrfs, so dm-crypt encrypts one sector per block instead of eight.
+            extraFormatArgs = [ "--sector-size=4096" ];
             settings = {
               allowDiscards = true;
               bypassWorkqueues = true;
@@ -32,6 +34,8 @@
             content = {
               type = "btrfs";
               extraArgs = [ "-f" ];
+              # Only split off data that needs other treatment than its parent, such as
+              # large and replaceable data below a directory with snapshots.
               subvolumes = {
                 "/root" = lib'.disk.btrfs "/";
                 "/home" = lib'.disk.btrfs "/home";

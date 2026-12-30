@@ -32,6 +32,7 @@ in
         content = {
           type = "luks";
           name = "cryptroot";
+          extraFormatArgs = [ "--sector-size=4096" ];
           settings = {
             allowDiscards = true;
             bypassWorkqueues = true;
