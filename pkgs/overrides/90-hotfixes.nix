@@ -47,24 +47,6 @@ in
     };
     vendorHash = "sha256-qVmvDneq6V/q5UHZ/Cjjqd5/XPPNfvVGoxwg9nz4/Ds=";
   };
-
-  # Its distribution is named `cyclonedx-bom`, which the metadata check rejects.
-  # https://github.com/NixOS/nixpkgs/pull/586294
-  cyclonedx-python = prev.cyclonedx-python.overridePythonAttrs { dontCheckPythonMetadata = true; };
-
-  pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-    (
-      _: pyprev:
-      # These plugins carry the versions of the libraries they bundle rather than that of the release,
-      # which the metadata check rejects since it covers setuptools packages as well.
-      # https://github.com/NixOS/nixpkgs/pull/586294
-      prev.lib.genAttrs [
-        "extractcode-7z"
-        "extractcode-libarchive"
-        "typecode-libmagic"
-      ] (name: pyprev.${name}.overridePythonAttrs { dontCheckPythonMetadata = true; })
-    )
-  ];
 }
 // (prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
 
