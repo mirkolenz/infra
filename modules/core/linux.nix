@@ -48,12 +48,12 @@
       system.autoUpgrade = {
         flake = "github:mirkolenz/infra";
         upgrade = false;
-        dates = "04:00";
+        dates = lib.mkDefault "04:00";
         allowReboot = true;
         runGarbageCollection = true;
         rebootWindow = {
-          lower = "04:00";
-          upper = "05:00";
+          lower = lib.mkDefault "04:00";
+          upper = lib.mkDefault "05:00";
         };
         # only unattended on always-on hosts
         enable = lib.mkDefault config.custom.features.unattended.enable;

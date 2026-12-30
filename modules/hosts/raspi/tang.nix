@@ -12,5 +12,14 @@
     };
 
     networking.firewall.allowedTCPPorts = [ 7654 ];
+
+    # An hour before the other hosts, so it is back up once macpro restarts.
+    system.autoUpgrade = {
+      dates = "03:00";
+      rebootWindow = {
+        lower = "03:00";
+        upper = "04:00";
+      };
+    };
   };
 }
