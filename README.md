@@ -275,10 +275,9 @@ restic check
 
 If `restic check` reports errors, do not prune, and follow the [troubleshooting guide](https://restic.readthedocs.io/en/stable/077_troubleshooting.html).
 
-If the homelab is down, connect its backup disk to another Linux computer and use the folder `restic/mirkolenz/HOSTNAME` as `RESTIC_REPOSITORY`, which only needs the restic password.
-After changes, run `sudo chown -R restic:restic /mnt/backup/restic/mirkolenz` on the homelab, since the REST server cannot read the new files otherwise.
+If the REST server is down, read its disk directly (see the README of the homelab).
 
-Without the restic passwords, all backups are lost, so keep the 1Password Emergency Kit or a printout of them outside of all devices.
+Without the restic passwords, all backups are lost, so keep the 1Password Emergency Kit or a printout of them and the disk passphrases outside of all devices.
 
 ### Replace a Machine
 
@@ -306,12 +305,9 @@ In that case, switch the machine to the new password and delete its backups, the
 ### Delete Backups of a Machine
 
 Turn off its backup jobs first, or make sure that none is running if they should start over.
+Delete the local repository on the homelab (see its README), and the offsite one with the S3 key from above.
 
 ```shell
-# local, on the homelab
-sudo rm -r /mnt/backup/restic/mirkolenz/HOSTNAME
-
-# offsite, with the S3 key from above
 export RCLONE_S3_PROVIDER=Wasabi RCLONE_S3_ENV_AUTH=true
 export RCLONE_S3_REGION=eu-central-2 RCLONE_S3_ENDPOINT=s3.eu-central-2.wasabisys.com
 rclone delete :s3:mirkolenz-restic/HOSTNAME

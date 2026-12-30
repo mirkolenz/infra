@@ -24,7 +24,7 @@ let
         ];
       };
 
-      # A separate job, so it does not prolong the downtime of services that a backup stops.
+      # A separate job, so a slow or failed check does not affect the backups.
       # No backup may outlive 90 days, see the README of the homelab before extending this.
       prune =
         common
