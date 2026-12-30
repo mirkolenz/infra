@@ -87,11 +87,12 @@ boot.initrd.clevisLuksAskpass = { enable = true; useTang = true; };
 ```
 
 The address is stored in the LUKS header, so reserve a fixed one for the Pi in the router, then bind every disk that is unlocked at boot.
+This also works in the installer, so the first boot already unlocks itself.
 The key only exists on the SD card of the Pi, so bind the disks again after replacing it.
 
 ```shell
 xh http://RASPI_IP:7654/adv  # check that the server answers
-sudo nix run nixpkgs#clevis -- luks bind -d /dev/DEVICE tang '{"url": "http://RASPI_IP:7654"}'
+sudo nix run nixpkgs#clevis -- luks bind -d /dev/disk/by-partlabel/disk-main-luks tang '{"url": "http://RASPI_IP:7654"}'
 ```
 
 ### Tailscale

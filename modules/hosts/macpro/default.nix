@@ -20,7 +20,6 @@ in
           nixos.default
           nixos.tailscale-exit-node
           "${inputs.nixos-hardware}/common/cpu/intel/cpu-only.nix"
-          "${inputs.nixos-hardware}/common/gpu/amd"
         ];
 
         custom.features.unattended.enable = true;
