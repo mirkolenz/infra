@@ -14,7 +14,7 @@ let
     "gpu.wi2.uni-trier.de".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFjEIHTnzAhYtFJhcXrWm7OuzWli/YUNMsq9xmlEjUfE";
     "macpro.taildc4a8b.ts.net".publicKey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP5n2KpAU3E8iHy56vNURjh7E3l0EjkZ6BX450Z44hiH";
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIdq0yUsF0NAEMNfPv0z+CcUWrUdh6LRNQ/cb5nu6Ff";
     "raspi.taildc4a8b.ts.net".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF0JgtUL9MeXsqACrZ+6qy6hXRVzxYFekCxoUQZxogvg";
     "pythia.dfki.uni-trier.de".publicKey =
