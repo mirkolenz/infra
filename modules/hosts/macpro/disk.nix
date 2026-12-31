@@ -1,12 +1,7 @@
 { lib', ... }:
 {
   configurations.nixos.macpro.module = {
-    # The Raspberry Pi unlocks the disk at boot, see Tang Unlocking in the README.
-    custom.initrdSsh.enable = true;
-    boot.initrd.clevisLuksAskpass = {
-      enable = true;
-      useTang = true;
-    };
+    custom.networkUnlock.enable = true;
 
     # The Adiantum cipher of the disk, missing in the defaults of `boot.initrd.luks.cryptoModules`.
     boot.initrd.availableKernelModules = [

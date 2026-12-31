@@ -6,7 +6,7 @@ let
 in
 {
   configurations.nixos.macbook-161.module = {
-    custom.initrdSsh.enable = true;
+    custom.networkUnlock.enable = true;
 
     # Only manages the Linux partition (nvme0n1p3)
     # Does NOT touch macOS EFI (nvme0n1p1) or APFS (nvme0n1p2) partitions

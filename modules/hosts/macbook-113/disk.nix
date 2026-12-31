@@ -1,7 +1,7 @@
 { lib', ... }:
 {
   configurations.nixos.macbook-113.module = {
-    custom.initrdSsh.enable = true;
+    custom.networkUnlock.enable = true;
 
     disko.devices.disk.main = {
       type = "disk";
@@ -45,6 +45,8 @@
     };
 
     boot.loader.efi.efiSysMountPoint = "/boot";
+    # Each generation takes about 60 MB of the small ESP.
+    boot.loader.systemd-boot.configurationLimit = 5;
 
     swapDevices = [
       {

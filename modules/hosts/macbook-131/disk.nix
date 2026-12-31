@@ -1,7 +1,7 @@
 { lib', ... }:
 {
   configurations.nixos.macbook-131.module = {
-    custom.initrdSsh.enable = true;
+    custom.networkUnlock.enable = true;
 
     disko.devices.disk.main = {
       type = "disk";

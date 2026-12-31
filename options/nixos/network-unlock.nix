@@ -1,5 +1,6 @@
-# Unlock LUKS devices over SSH from the initrd through a USB Ethernet adapter.
-# Log in with `ssh-once -p 2222 root@<host>`, since the host key is new on every boot.
+# Unlock LUKS devices over Ethernet from the initrd, through the Tang server of the Raspberry Pi or SSH.
+# Tang only answers for disks that were bound to it, see Tang Unlocking in the README.
+# For SSH, log in with `ssh-once -p 2222 root@<host>`, since the host key is new on every boot.
 # https://wiki.nixos.org/wiki/Remote_disk_unlocking
 {
   config,
@@ -7,14 +8,18 @@
   ...
 }:
 let
-  cfg = config.custom.initrdSsh;
+  cfg = config.custom.networkUnlock;
   ssh-keygen = lib.getExe' config.programs.ssh.package "ssh-keygen";
 in
 {
-  options.custom.initrdSsh.enable = lib.mkEnableOption "unlocking LUKS devices over SSH from the initrd";
+  options.custom.networkUnlock.enable = lib.mkEnableOption "unlocking LUKS devices via Tang or SSH from the initrd";
 
   config = lib.mkIf cfg.enable {
     boot.initrd = {
+      clevisLuksAskpass = {
+        enable = true;
+        useTang = true;
+      };
       # udev loads only the drivers matching present hardware.
       # Kconfig files of the candidates: https://github.com/torvalds/linux/tree/master/drivers/net
       availableKernelModules = [

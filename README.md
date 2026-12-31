@@ -42,7 +42,7 @@ nix run github:mirkolenz/infra -- install nixos MACHINE
 ```
 
 On [low-memory hosts](https://nixos.org/manual/nixos/stable/#sec-installation-manual-installing), create the swapfile at its `swapDevices` path with `mkswap --file /mnt/SWAPFILE --size 8G && swapon /mnt/SWAPFILE` and remove it afterwards.
-Hosts with `custom.initrdSsh.enable` unlock LUKS via `ssh-once -p 2222 root@HOST`, their host key is new on every boot.
+Hosts with `custom.networkUnlock.enable` unlock LUKS via `ssh-once -p 2222 root@HOST`, their host key is new on every boot.
 
 ### Boot Recovery
 
@@ -78,13 +78,8 @@ sudo systemd-cryptenroll --tpm2-device=auto --tpm2-with-pin=true --tpm2-pcrlock=
 
 ### Tang Unlocking
 
-Without a TPM, a host can unlock LUKS at boot through the Tang server of the Raspberry Pi ([tang.nix](modules/hosts/raspi/tang.nix)), so its disks stay locked outside of the LAN.
-It keeps trying until the Pi is up, and the passphrase still works at the console and via SSH.
-
-```nix
-custom.initrdSsh.enable = true;
-boot.initrd.clevisLuksAskpass = { enable = true; useTang = true; };
-```
+Without a TPM, hosts with `custom.networkUnlock.enable` can unlock LUKS at boot through the Tang server of the Raspberry Pi ([tang.nix](modules/hosts/raspi/tang.nix)), so its disks stay locked outside of the LAN.
+It needs a network cable and keeps trying until the Pi is up, and the passphrase still works at the console and via SSH.
 
 The address is stored in the LUKS header, so reserve a fixed one for the Pi in the router, then bind every disk that is unlocked at boot.
 This also works in the installer, so the first boot already unlocks itself.
