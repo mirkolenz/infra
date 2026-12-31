@@ -78,16 +78,15 @@ sudo systemd-cryptenroll --tpm2-device=auto --tpm2-with-pin=true --tpm2-pcrlock=
 
 ### Tang Unlocking
 
-Without a TPM, hosts with `custom.networkUnlock.enable` can unlock LUKS at boot through the Tang server of the Raspberry Pi ([tang.nix](modules/hosts/raspi/tang.nix)), so its disks stay locked outside of the LAN.
+Without a TPM, hosts with `custom.networkUnlock.enable` can unlock LUKS at boot through the Tang server of the Raspberry Pi ([tang.nix](modules/hosts/raspi/tang.nix)).
 It needs a network cable and keeps trying until the Pi is up, and the passphrase still works at the console and via SSH.
 
-The address is stored in the LUKS header, so reserve a fixed one for the Pi in the router, then bind every disk that is unlocked at boot.
-This also works in the installer, so the first boot already unlocks itself.
-The key only exists on the SD card of the Pi, so bind the disks again after replacing it.
+The address is stored in the LUKS header, so reserve a fixed one for the Pi in the router, then bind the disks after the first boot.
+The key only exists on the SD card of the Pi, so bind the disks again after replacing it, or after changing its address.
 
 ```shell
-xh http://RASPI_IP:7654/adv  # check that the server answers
-sudo nix run nixpkgs#clevis -- luks bind -d /dev/disk/by-partlabel/disk-main-luks tang '{"url": "http://RASPI_IP:7654"}'
+tang-show-keys 7654  # on the Pi, shows the key to trust
+sudo tangctl bind RASPI_IP  # replaces the previous server, `tangctl --help` shows how to list and unbind
 ```
 
 ### Tailscale

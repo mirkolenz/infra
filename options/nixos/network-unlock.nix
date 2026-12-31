@@ -1,10 +1,11 @@
 # Unlock LUKS devices over Ethernet from the initrd, through the Tang server of the Raspberry Pi or SSH.
-# Tang only answers for disks that were bound to it, see Tang Unlocking in the README.
+# For Tang, bind the disks with `tangctl`, see Tang Unlocking in the README.
 # For SSH, log in with `ssh-once -p 2222 root@<host>`, since the host key is new on every boot.
 # https://wiki.nixos.org/wiki/Remote_disk_unlocking
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -15,6 +16,57 @@ in
   options.custom.networkUnlock.enable = lib.mkEnableOption "unlocking LUKS devices via Tang or SSH from the initrd";
 
   config = lib.mkIf cfg.enable {
+    custom.commands.tangctl = {
+      runtimeInputs = [
+        pkgs.clevis
+        pkgs.cryptsetup
+        pkgs.jq
+      ];
+      text = /* bash */ ''
+        # @describe Manage the Tang server that unlocks the disks of this machine at boot
+
+        ${lib.toShellVar "disks" (lib.catAttrs "device" (lib.attrValues config.boot.initrd.luks.devices))}
+
+        slots() {
+          cryptsetup luksDump --dump-json-metadata "$1" | jq --raw-output '.tokens[] | select(.type == "clevis") | .keyslots[]'
+        }
+
+        # @cmd Show the server of each disk
+        list() {
+          for disk in "''${disks[@]}"; do
+            echo "$disk"
+            clevis luks list -d "$disk"
+          done
+        }
+
+        # @cmd Bind the disks to a server, which replaces the previous one
+        # @arg address!  IP address of the server, stored in the LUKS headers
+        bind() {
+          for disk in "''${disks[@]}"; do
+            echo "$disk"
+            old=$(slots "$disk")
+            # unlike `clevis luks edit` and `regen`, this asks whether to trust the key of the server
+            clevis luks bind -d "$disk" tang "$(jq --null-input --compact-output --arg url "http://$argc_address:7654" '{$url}')"
+
+            for slot in $old; do
+              clevis luks unbind -f -d "$disk" -s "$slot"
+            done
+          done
+        }
+
+        # @cmd Remove the server from the disks, the passphrase stays
+        unbind() {
+          for disk in "''${disks[@]}"; do
+            echo "$disk"
+
+            for slot in $(slots "$disk"); do
+              clevis luks unbind -d "$disk" -s "$slot"
+            done
+          done
+        }
+      '';
+    };
+
     boot.initrd = {
       clevisLuksAskpass = {
         enable = true;
