@@ -89,6 +89,14 @@ tang-show-keys 7654  # on the Pi, shows the key to trust
 sudo tangctl bind RASPI_IP  # replaces the previous server, `tangctl --help` shows how to list and unbind
 ```
 
+If a machine or disk is lost, replace the key of the Pi, then bind all remaining machines again before their next restart.
+Until then, they need the passphrase.
+
+```shell
+sudo rm -r /var/lib/private/tang  # on the Pi, which creates new keys on the next request
+sudo tangctl bind RASPI_IP        # on every remaining machine
+```
+
 ### Tailscale
 
 Use a [single-use auth key](https://login.tailscale.com/admin/settings/keys), tagged `tag:server` for servers.
