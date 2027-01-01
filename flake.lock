@@ -78,16 +78,16 @@
     "brew": {
       "flake": false,
       "locked": {
-        "lastModified": 1798542467,
-        "narHash": "sha256-9wcl16Hi4M95N2sN7VPPV12Nlw1D/Mm6tzpqbRQa324=",
+        "lastModified": 1798706898,
+        "narHash": "sha256-xsHLv6JV0Mj26LeMVgi2kzoxlxPwaamqQnDtP1d25fA=",
         "owner": "homebrew",
         "repo": "brew",
-        "rev": "d6042f0e8dd1094cda2685bdfca8d202c6043e5a",
+        "rev": "11ce0c0669910957684735e9bcbc0b9682a5625e",
         "type": "github"
       },
       "original": {
         "owner": "homebrew",
-        "ref": "7.0.24",
+        "ref": "7.0.25",
         "repo": "brew",
         "type": "github"
       }
@@ -526,11 +526,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798411983,
-        "narHash": "sha256-qMXFxywZDhAMCWvAUlWzzFW3aIQMqjiinYSHq26nPuE=",
+        "lastModified": 1798776755,
+        "narHash": "sha256-t6fXt3zPYXNYj22dbZtb+zk4C3eXmMRJwht8m7tDcQ8=",
         "owner": "nix-community",
         "repo": "nixvim",
-        "rev": "12e8f8b1de16e641ba308d9f8988bb36e30c6451",
+        "rev": "e4e6492a04a0325f05d25fd19535a46d36899225",
         "type": "github"
       },
       "original": {
@@ -680,10 +680,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798065474,
-        "narHash": "sha256-mJdTPiEArASip9q7YkH3/cNtzQUdn/zAWI/bGW0VjRg=",
+        "lastModified": 1798749104,
+        "narHash": "sha256-7u4wVMUSxDuVFTSyjM+1C6gWSIK2s68LvZjEtKuBMO0=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/preview/1.1.0-preview.4.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/preview/1.1.0-preview.5.tar.gz"
       },
       "original": {
         "type": "tarball",

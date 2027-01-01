@@ -29,7 +29,7 @@
       flake = false;
     };
     brew = {
-      url = "github:homebrew/brew/7.0.24";
+      url = "github:homebrew/brew/7.0.25";
       flake = false;
     };
     cosmic-manager = {
