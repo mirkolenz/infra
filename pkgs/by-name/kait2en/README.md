@@ -12,7 +12,7 @@ It follows the series of the Fedora release upstream targets, or the oldest one 
 The bridge, USB host controller, audio, AVE and Sidecar drivers share one `apple-t2-bridge` Kbuild unit and symbol namespace.
 Its early modules and the ALSA UCM and DSP packages follow upstream's renamed drivers.
 The iMac Pro gets `pcie_ports=compat` for S3 resume, and all iMacs omit forced ASPM.
-The amdgpu series includes upstream's 5K iMac Pro panel fixes, while its temporary GFX6-8 modifier workaround is skipped with Mesa 26.3 or newer, as upstream requests.
+The amdgpu series includes upstream's 5K iMac Pro panel fixes.
 The module selects patched amdgpu for hybrid MacBook Pros and for the 5K panels of iMac20,1, iMac20,2 and iMacPro1,1 without selecting a boot GPU on the iMacs.
 Mutter selects its primary GPU from the connected panel each boot, since firmware can route the panel to either GPU on hybrid MacBooks.
 The packages install upstream's systemd units, patched with `--replace-fail`, and the modules load them through `systemd.packages` and set `wantedBy`, since NixOS ignores `[Install]`.

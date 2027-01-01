@@ -5,7 +5,6 @@
 {
   lib,
   kait2en,
-  mesa,
 }:
 let
   installer = "scripts/fedora/install-gpu-runtime-pm.sh";
@@ -17,17 +16,14 @@ in
 kait2en.mkPatchedDrivers {
   pname = "kait2en-amdgpu";
 
-  version = "0.1.16-unstable-2026-11-29";
+  version = "0.1.16-unstable-2026-12-30";
 
   src = kait2en.fetchSource {
-    rev = "fd6338bd7c12eb5fdebe9b08bcaa035cca6f586d";
-    hash = "sha256-exesCoBVhPq0pi50qUN01HANxv6geedVbStB8ez27AY=";
+    rev = "fbe569a5b8b92467114ed172363be9ef3d7bc50e";
+    hash = "sha256-TrCrNnXh8VhVvl9OsDGwEj2Ng18hVR0PwGrCxEtnThE=";
     root = "patches/runtime/gpu-runtime-pm";
     paths = [ installer ];
   };
-  # Upstream asks to drop this workaround once Mesa supports GFX6-8 modifiers.
-  skippedPatches."0015-TEMPORARY-drm-amd-display-hide-GFX6-8-modifiers-until-Mesa-26.3.patch" =
-    lib.versionAtLeast mesa.version "26.3";
 
   # Its runtime resume hunk misses the trailing context 7.3 changed.
   fuzzedPatches."0002-drm-amdgpu-Add-Apple-GMUX-runtime-PM-support.patch" = 1;
