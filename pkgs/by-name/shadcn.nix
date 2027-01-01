@@ -15,13 +15,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "shadcn";
-  version = "4.24.1";
+  version = "4.24.2";
 
   src = fetchFromGitHub {
     owner = "shadcn-ui";
     repo = "ui";
     tag = "shadcn@${finalAttrs.version}";
-    hash = "sha256-br6nL0kjguBrLeU2ItgDnhKRcgITX107GTLrBO6CSTk=";
+    hash = "sha256-kSqi6uP6Fi9LM9F+YT1F29iuvttEWRutmoP5PWiwfP8=";
   };
 
   pnpmWorkspaces = [ "shadcn..." ];
@@ -44,7 +44,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ;
     pnpm = pnpm_10;
     fetcherVersion = 5;
-    hash = "sha256-vAb4DALiBUIg2I6n9Jx0Dmpy6cl9KCYo5SblqvnfPdY=";
+    hash = "sha256-vgt5HZO4XPAwreZhf2SCs2MdaNYG0yqpCmyndlNFdNU=";
   };
 
   nativeBuildInputs = [

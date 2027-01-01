@@ -12,16 +12,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "xberg-h2m";
-  version = "4.3.0";
+  version = "4.3.1";
 
   src = fetchFromGitHub {
     owner = "xberg-io";
     repo = "html-to-markdown";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-oEwNqdZPumTP6HJ6l07RZ0+6ixSOXa2Oc5dtleXhoVk=";
+    hash = "sha256-3MUyi5M4+TC3eq96IUEl53M61lBVQ5RcIZaPUUsJYsk=";
   };
 
-  cargoHash = "sha256-evB1WLHb3wOQ/x4WQx10LpUn5uVSxIug7nWMIOmAE3A=";
+  cargoHash = "sha256-Okhdz95v5/sScJypd/FE6m7qPH/iUCJMO9WIkNAHQ1Q=";
 
   # the workspace also holds the bindings for other languages
   buildAndTestSubdir = "crates/html-to-markdown-cli";
