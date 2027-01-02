@@ -131,8 +131,8 @@ sudo reboot
 
 ### Backups
 
-With `custom.restic.enable`, a machine backs up to its own repository on the REST server of the homelab (`local`) and in an S3 bucket (`offsite`).
-Every noon, it prunes and checks both repositories itself, so no other machine needs its password.
+With `custom.restic.local.enable`, a machine backs up to its own repository on the REST server of the homelab, and with `custom.restic.offsite.enable` to one in an S3 bucket.
+Every afternoon, it prunes and checks its repositories itself, so no other machine needs its password.
 Delete the repositories of a machine by hand once it has been off for 30 days, since nothing else expires them (see the README of the homelab).
 Local backups only contain the listed directories of the home directory, offsite ones only the projects.
 Both leave out `custom.backupIgnores`.
@@ -142,8 +142,8 @@ Drag the revealed file into the list of the opened settings and enable it.
 ```shell
 open -R /private/var/lib/full-disk-access/nixos-bash
 open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
-sudo launchctl kickstart -k system/org.nixos.restic-backups-offsite
-tail -f /var/log/restic-backups-offsite.log
+sudo launchctl kickstart -k system/org.nixos.restic-backups-local
+tail -f /var/log/restic-backups-local.log
 ```
 
 ### Uninstallation

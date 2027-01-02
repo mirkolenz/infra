@@ -123,7 +123,7 @@ let
             install -d -m 0700 ${runtimeDir} ${mnt}
             /sbin/mount_apfs -o rdonly,nobrowse -s "com.apple.TimeMachine.$snapshot.local" /System/Volumes/Data ${mnt}
             cd ${mnt}
-            run backup ${toString backup.extraBackupArgs} --exclude-file=${excludeFile} --files-from=${pathsFile}
+            run backup --exclude-cloud-files ${toString backup.extraBackupArgs} --exclude-file=${excludeFile} --files-from=${pathsFile}
           ''
       }
     '';
@@ -185,12 +185,7 @@ in
   };
 
   config = lib.mkIf (cfg != { }) {
-    assertions = [
-      {
-        assertion = config.custom.fullDiskAccess.enable;
-        message = "services.restic.backups requires custom.fullDiskAccess.enable";
-      }
-    ];
+    custom.fullDiskAccess.enable = true;
 
     launchd.daemons = lib.mapAttrs' (
       name: backup:
