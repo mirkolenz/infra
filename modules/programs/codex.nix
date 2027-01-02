@@ -96,9 +96,6 @@
             memories = false;
             # the ChatGPT connectors, as `disableClaudeAiConnectors` does for claude
             apps = false;
-            browser_use = false;
-            # such as sites, pages, or the office documents, since each adds its skills to every session
-            plugins = false;
             # offers to install the MCP servers a skill asks for
             skill_mcp_dependency_install = false;
             # the switch to run a conversation on Codex Cloud
